@@ -10,6 +10,8 @@ export type RagChatContextValue = UseRagChatResult & {
 };
 
 const RagChatContext = createContext<RagChatContextValue | null>(null);
+/** @internal For parts that work both inside and outside a provider. */
+export const RagChatContextObject = RagChatContext;
 
 /** Shares one useRagChat result with every part, so headless users can arrange the parts themselves. */
 export function RagChatProvider({ chat, children }: { chat: UseRagChatResult; children: ReactNode }) {

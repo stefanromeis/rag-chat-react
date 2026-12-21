@@ -498,3 +498,83 @@
   color: var(--rc-ink);
   background: var(--rc-input-bg);
 }
+
+/* ---------- Citations ---------- */
+
+.rc-cite-wrap {
+  position: relative;
+  display: inline-block;
+}
+.rc-cite {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin: 0 1px;
+  padding: 0 4px;
+  vertical-align: 0.15em;
+  border-radius: 5px;
+  border: 1px solid var(--rc-cite-border);
+  background: var(--rc-cite-bg);
+  color: var(--rc-cite-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+/* Bigger hit area without changing the tag's look. */
+.rc-cite::after {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+.rc-cite {
+  position: relative;
+}
+.rc-cite:hover {
+  border-color: var(--rc-accent);
+}
+.rc-cite[aria-pressed="true"] {
+  background: var(--rc-accent);
+  border-color: var(--rc-accent);
+  color: var(--rc-on-accent);
+}
+.rc-preview {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(320px, 80vw);
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--rc-ink);
+  pointer-events: none;
+  text-align: left;
+  white-space: normal;
+}
+.rc-preview[hidden] {
+  display: none;
+}
+.rc-preview-head {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.rc-preview-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rc-preview-text {
+  font-family: var(--rc-font-serif);
+  color: var(--rc-paper-ink);
+}
