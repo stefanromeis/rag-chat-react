@@ -148,3 +148,42 @@ test("the focused input shows one focus ring, on the input box", async ({ page }
   await expect(page.getByRole("textbox", { name: "Question" })).toHaveCSS("outline-style", "none");
   await expect(page.locator(".rc-composer")).toHaveCSS("outline-style", "solid");
 });
+
+test("the citation preview is never clipped by the conversation and can be hovered", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ask(page);
+  await expect(lastAnswer(page)).toHaveAttribute("data-status", "done");
+  // Scroll the first answer line to the top edge of the conversation, then hover its citation.
+  await page.locator(".rc-log").evaluate((log) => {
+    const cite = log.querySelector(".rc-cite")!;
+    log.scrollTop += cite.getBoundingClientRect().top - log.getBoundingClientRect().top - 4;
+  });
+  const cite = page.getByRole("button", { name: "Source 3", exact: true });
+  await cite.hover();
+  const preview = page.getByRole("tooltip").filter({ hasText: "Safety Manual FX-8" });
+  await expect(preview).toBeVisible();
+  const box = (await preview.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(1280);
+  // Fully visible: the element at the preview's centre is the preview itself, not the clipping log.
+  expect(await preview.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + 4));
+  })).toBe(true);
+  expect(await page.locator(".rc-log").evaluate((log) => log.scrollWidth <= log.clientWidth)).toBe(true);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 });
+  await page.waitForTimeout(300);
+  await expect(preview).toBeVisible();
+});
+
+test("a long unbroken source title wraps and Close stays in the panel", async ({ page }) => {
+  await ask(page);
+  await expect(lastAnswer(page)).toHaveAttribute("data-status", "done");
+  await page.getByRole("button", { name: "Source 1", exact: true }).first().click();
+  await panel(page).locator(".rc-panel-title").evaluate((h) => {
+    h.textContent = "ACMEPX4000HydraulicPumpServiceManualRev7FinalApproved2026Edition.pdf";
+  });
+  const side = (await panel(page).boundingBox())!;
+  const close = (await panel(page).getByRole("button", { name: "Close" }).boundingBox())!;
+  expect(close.x + close.width).toBeLessThanOrEqual(side.x + side.width);
+});

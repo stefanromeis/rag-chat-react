@@ -45,6 +45,7 @@ describe("answer states", () => {
     const { ctl, user } = await setup(answer("A [1]."));
     await user.click(screen.getByRole("button", { name: "Ask again" }));
     expect(ctl.calls).toHaveLength(2);
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Question" }));
     expect(ctl.calls[1]!.request.question).toBe("Q?");
   });
 
@@ -79,6 +80,7 @@ describe("answer states", () => {
     expect(screen.queryByRole("button", { name: "Edit question" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(ctl.calls).toHaveLength(2);
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Question" }));
   });
 
   it("non-retryable error offers Edit question, not Try again", async () => {

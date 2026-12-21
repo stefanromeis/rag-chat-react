@@ -9,7 +9,7 @@ import { strings } from "./strings.js";
 
 /** Below a finished or stopped answer: the cited sources, and (last answer only) Copy and Ask again. */
 export function AnswerFooter({ message, isLast }: { message: AssistantMessage; isLast: boolean }) {
-  const { retry } = useRagChatContext();
+  const { retry, inputRef } = useRagChatContext();
   const chips = citedChips(message);
   const [notice, setNotice] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -49,7 +49,14 @@ export function AnswerFooter({ message, isLast }: { message: AssistantMessage; i
               <Icon name="copy" /> {strings.copy}
             </button>
           )}
-          <button type="button" className="rc-button" onClick={retry}>
+          <button
+            type="button"
+            className="rc-button"
+            onClick={() => {
+              retry();
+              inputRef.current?.focus(); // this button is about to disappear
+            }}
+          >
             {strings.askAgain}
           </button>
           <span role="status" className="rc-quiet">

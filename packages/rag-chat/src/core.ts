@@ -18,3 +18,5 @@ export type { Block, Inline } from "./text/parseMarkdown.js";
 export { errorText } from "./text/errorText.js";
 export { citedChips, countPassagesAndDocuments, LOW_MATCH } from "./text/sourceGroups.js";
 export type { CitedChip } from "./text/sourceGroups.js";
+export { safeHref } from "./text/safeHref.js";
+export { plainText } from "./text/plainText.js";

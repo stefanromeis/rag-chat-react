@@ -55,7 +55,7 @@ function renderBlock(block: Block, i: number, renderCite: CiteRenderer): ReactNo
     case "list": {
       const List = block.ordered ? "ol" : "ul";
       return (
-        <List key={key}>
+        <List key={key} start={block.type === "list" && block.ordered ? block.start : undefined}>
           {block.items.map((item, j) => (
             <li key={j}>{renderInline(item, renderCite, `${key}-${j}`)}</li>
           ))}

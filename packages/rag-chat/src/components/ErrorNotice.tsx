@@ -7,7 +7,7 @@ import { strings } from "./strings.js";
 
 /** A solid alert naming what went wrong, with Try again (retryable) or Edit question (not retryable). */
 export function ErrorNotice({ message, isLast }: { message: AssistantMessage; isLast: boolean }) {
-  const { retry } = useRagChatContext();
+  const { retry, inputRef } = useRagChatContext();
   const edit = useEditQuestion();
   if (!message.error) return null;
   const { title, body } = errorText(message.error);
@@ -20,7 +20,14 @@ export function ErrorNotice({ message, isLast }: { message: AssistantMessage; is
         {isLast && (
           <div className="rc-actions">
             {message.error.retryable ? (
-              <button type="button" className="rc-button" onClick={retry}>
+              <button
+                type="button"
+                className="rc-button"
+                onClick={() => {
+                  retry();
+                  inputRef.current?.focus(); // this notice is about to disappear
+                }}
+              >
                 {strings.tryAgain}
               </button>
             ) : (

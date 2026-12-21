@@ -34,6 +34,11 @@ describe("AnswerContent", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("numbers an ordered list from its first item", () => {
+    render(<AnswerContent message={message("3. Third\n4. Fourth")} />);
+    expect(screen.getByRole("list").getAttribute("start")).toBe("3");
+  });
+
   it("renders headings, strong, em, code and line breaks", () => {
     const { container } = render(<AnswerContent message={message("## Title\n**b** *i* `c`\nnext")} />);
     expect(screen.getByRole("heading", { level: 3, name: "Title" })).toBeTruthy();

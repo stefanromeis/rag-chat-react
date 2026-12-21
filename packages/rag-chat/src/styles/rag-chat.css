@@ -542,11 +542,11 @@
   color: var(--rc-on-accent);
 }
 .rc-preview {
-  position: absolute;
-  z-index: 10;
-  left: 50%;
-  bottom: calc(100% + 8px);
-  transform: translateX(-50%);
+  /* Top-layer popover, placed in viewport coordinates by Citation. */
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -556,7 +556,6 @@
   font-size: 13px;
   line-height: 1.45;
   color: var(--rc-ink);
-  pointer-events: none;
   text-align: left;
   white-space: normal;
 }
@@ -827,9 +826,10 @@
   outline: none;
 }
 
-/* Wide screens: make room so the side panel sits beside the conversation, not over it. */
-@media (min-width: 900px) {
-  .rc-root[data-source-open] {
-    padding-right: 456px;
-  }
+/* Long unbroken source titles wrap instead of pushing Close out of the panel. */
+.rc-panel-head > div {
+  min-width: 0;
+}
+.rc-panel-title {
+  overflow-wrap: anywhere;
 }

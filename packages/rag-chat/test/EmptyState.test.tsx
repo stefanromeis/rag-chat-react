@@ -38,6 +38,7 @@ describe("EmptyState", () => {
     render(<RagChat transport={ctl.transport} suggestions={suggestions} />);
     await userEvent.click(screen.getByRole("button", { name: suggestions[1] }));
     expect(ctl.calls[0]!.request.question).toBe(suggestions[1]);
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Question" }));
   });
 
   it("custom emptyState replaces the default", () => {

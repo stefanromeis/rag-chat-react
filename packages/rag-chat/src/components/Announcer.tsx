@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { AssistantMessage, ChatMessage } from "../types.js";
+import { plainText } from "../text/plainText.js";
 import { strings } from "./strings.js";
 
 function announcement(message: AssistantMessage): string {
   switch (message.status) {
     case "done":
-      return strings.announceDone + message.content;
+      return strings.announceDone + plainText(message.content, message.sources.length);
     case "no_answer":
       return strings.notFoundHeading;
     case "stopped":

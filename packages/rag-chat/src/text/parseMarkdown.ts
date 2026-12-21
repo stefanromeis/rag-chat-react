@@ -10,7 +10,7 @@ export type Inline =
 
 export type Block =
   | { type: "paragraph"; children: Inline[] }
-  | { type: "list"; ordered: boolean; items: Inline[][] }
+  | { type: "list"; ordered: boolean; start?: number; items: Inline[][] }
   | { type: "heading"; children: Inline[] };
 
 const UNFINISHED_CITATION = /\[\d*(?:\s*,\s*\d*)*$/;
@@ -23,16 +23,20 @@ const EMPHASIS: Array<{ type: "strong" | "em"; re: RegExp }> = [
   { type: "em", re: /(?<!\w)_(?=\S)([^_\n]*?\S)_(?!\w)/ },
 ];
 
-type RawBlock = { type: "paragraph" | "heading"; text: string } | { type: "list"; ordered: boolean; items: string[] };
+type RawBlock = { type: "paragraph" | "heading"; text: string } | { type: "list"; ordered: boolean; start?: number; items: string[] };
 
 function splitBlocks(content: string): RawBlock[] {
   const blocks: RawBlock[] = [];
   let current: RawBlock | null = null;
+  let blank = false;
   for (const line of content.split(/\r?\n/)) {
     if (line.trim() === "") {
-      current = null;
+      blank = true;
+      if (current?.type !== "list") current = null; // a list may continue after a blank line ("loose" list)
       continue;
     }
+    const afterBlank = blank;
+    blank = false;
     const heading = HEADING.exec(line);
     if (heading) {
       blocks.push({ type: "heading", text: heading[1]! });
@@ -43,10 +47,15 @@ function splitBlocks(content: string): RawBlock[] {
     if (item) {
       const ordered = item[2] !== undefined;
       if (current?.type === "list" && current.ordered === ordered) current.items.push(item[3]!);
-      else blocks.push((current = { type: "list", ordered, items: [item[3]!] }));
+      else {
+        current = { type: "list", ordered, items: [item[3]!] };
+        const start = ordered ? Number(item[2]) : 1;
+        if (start !== 1) current.start = start;
+        blocks.push(current);
+      }
       continue;
     }
-    if (current?.type === "list") current.items[current.items.length - 1] += "\n" + line.trim();
+    if (current?.type === "list" && !afterBlank) current.items[current.items.length - 1] += "\n" + line.trim();
     else if (current?.type === "paragraph") current.text += "\n" + line;
     else blocks.push((current = { type: "paragraph", text: line }));
   }
@@ -113,7 +122,7 @@ export function parseMarkdown(content: string, sourceCount: number, options: { s
 
   return splitBlocks(text).map((block): Block =>
     block.type === "list"
-      ? { type: "list", ordered: block.ordered, items: block.items.map(inline) }
+      ? { ...block, items: block.items.map(inline) }
       : { type: block.type, children: inline(block.text) },
   );
 }

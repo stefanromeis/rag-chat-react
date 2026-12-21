@@ -57,10 +57,23 @@ describe("RagChat", () => {
       ctl.push({ type: "token", text: "[1]." });
       ctl.push({ type: "done" });
     });
-    await waitFor(() => expect(status().textContent).toBe("Answer ready: Wipe it [1]."));
+    await waitFor(() => expect(status().textContent).toBe("Answer ready: Wipe it."));
     await user.type(input(), "Second{Enter}");
     await act(async () => ctl.push({ type: "token", text: "Streaming words" }));
     expect(status().textContent).not.toContain("Streaming words");
+  });
+
+  it("announces the answer as plain text, without markdown or citation markers", async () => {
+    const { ctl, user, input, status } = setup();
+    await user.type(input(), "Q?{Enter}");
+    await act(async () => {
+      ctl.push({ type: "sources", sources: answerSources });
+      ctl.push({ type: "token", text: "**Never** use a steel brush [1], see `FX-8` [2].\n\n1. Stop\n2. Brush" });
+      ctl.push({ type: "done" });
+    });
+    await waitFor(() =>
+      expect(status().textContent).toBe("Answer ready: Never use a steel brush, see FX-8. Stop Brush"),
+    );
   });
 
   it("announces not found and stopped", async () => {

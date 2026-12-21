@@ -125,6 +125,27 @@ describe("SourcePanel", () => {
     expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Question" }));
   });
 
+  it("keeps focus where the user put it while another answer streams", async () => {
+    const { ctl, user, dialog, openFirst } = await setup();
+    await user.type(screen.getByRole("textbox", { name: "Question" }), "Second{Enter}");
+    await act(async () => ctl.push({ type: "token", text: "Streaming " }));
+    await openFirst();
+    const close = within(dialog()).getByRole("button", { name: "Close" });
+    act(() => close.focus());
+    await act(async () => {
+      ctl.push({ type: "token", text: "more " });
+      ctl.push({ type: "token", text: "words" });
+    });
+    expect(document.activeElement).toBe(close);
+  });
+
+  it("never renders a javascript: url as a link", async () => {
+    const evil: Source[] = [{ id: "e", title: "Evil", passage: "x", page: 2, url: "javascript:alert(1)" }];
+    const { user, dialog } = await setup(evil, "See [1].");
+    await user.click(screen.getByRole("button", { name: "Source 1" }));
+    expect(within(dialog()).queryByRole("link")).toBeNull();
+  });
+
   it("renders 12 sources in the switcher without crashing and a source without page or url", async () => {
     const many: Source[] = Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, title: `Doc ${i + 1}`, passage: `Passage ${i + 1}` }));
     const { user, dialog } = await setup(many, "See [12].");

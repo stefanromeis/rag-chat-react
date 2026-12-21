@@ -100,6 +100,21 @@ describe("parseMarkdown", () => {
     ]);
   });
 
+  it("keeps a loose ordered list together across blank lines", () => {
+    const blocks = parseMarkdown("1. Drain [1]\n\n2. Open [2]\n\n3. Close", 3);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]).toMatchObject({ type: "list", ordered: true, items: [[{}, {}], [{}, {}], [{ text: "Close" }]] });
+    expect(blocks[0]).not.toHaveProperty("start");
+  });
+
+  it("keeps the first number of an ordered list", () => {
+    expect(parseMarkdown("3. Third\n4. Fourth", 3)[0]).toMatchObject({ type: "list", ordered: true, start: 3 });
+  });
+
+  it("ends a list at a blank line followed by text", () => {
+    expect(parseMarkdown("- a\n\nAfter", 3).map((b) => b.type)).toEqual(["list", "paragraph"]);
+  });
+
   it("returns nothing for empty content", () => {
     expect(parseMarkdown("", 3)).toEqual([]);
     expect(parseMarkdown("\n\n", 3)).toEqual([]);

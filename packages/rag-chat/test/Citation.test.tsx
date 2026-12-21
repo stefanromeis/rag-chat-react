@@ -57,6 +57,11 @@ describe("Citation", () => {
     act(() => vi.advanceTimersByTime(60));
     expect(tooltipOf(cite).hidden).toBe(false);
     fireEvent.pointerLeave(cite);
+    fireEvent.pointerEnter(tooltipOf(cite));
+    act(() => vi.advanceTimersByTime(300));
+    expect(tooltipOf(cite).hidden).toBe(false); // the preview itself can be hovered (WCAG 1.4.13)
+    fireEvent.pointerLeave(tooltipOf(cite));
+    act(() => vi.advanceTimersByTime(300));
     expect(tooltipOf(cite).hidden).toBe(true);
   });
 

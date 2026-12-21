@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { safeHref } from "../text/safeHref.js";
 import { citedChips } from "../text/sourceGroups.js";
 import type { AssistantMessage, Source } from "../types.js";
 import { useRagChatContext } from "./context.js";
@@ -39,13 +40,15 @@ export function SourcePanel() {
     active.current = activeSource;
   }, [activeSource]);
 
+  // activeSource is a new object on every streamed token; only a change of source may move focus.
+  const openKey = activeSource ? `${activeSource.messageId}:${activeSource.index}:${activeSource.occurrence ?? ""}` : null;
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (activeSource && !dialog.open) dialog.showModal();
-    if (!activeSource && dialog.open) dialog.close();
-    if (activeSource) headingRef.current?.focus();
-  }, [activeSource]);
+    if (openKey && !dialog.open) dialog.showModal();
+    if (!openKey && dialog.open) dialog.close();
+    if (openKey) headingRef.current?.focus();
+  }, [openKey]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -70,6 +73,7 @@ export function SourcePanel() {
 
   const message = messages.find((m): m is AssistantMessage => m.id === activeSource?.messageId && m.role === "assistant");
   const source = activeSource?.source;
+  const href = source?.url ? safeHref(source.url) : undefined;
   const count = message && activeSource ? (citedChips(message).find((c) => c.sourceIndex === activeSource.index)?.count ?? 0) : 0;
 
   return (
@@ -132,8 +136,8 @@ export function SourcePanel() {
                 </li>
               ))}
             </ul>
-            {source.url && (
-              <a className="rc-button" href={source.url} target="_blank" rel="noreferrer">
+            {href && (
+              <a className="rc-button" href={href} target="_blank" rel="noreferrer">
                 {strings.openPage(source.page)}
               </a>
             )}
