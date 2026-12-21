@@ -10,3 +10,7 @@ export { getPhase } from "./chat/selectors";
 export type { Phase } from "./chat/selectors";
 export { useRagChat } from "./chat/useRagChat";
 export type { ActiveSource, UseRagChatOptions, UseRagChatResult } from "./chat/useRagChat";
+export { citedSources, parseCitations } from "./text/parseCitations";
+export type { CitationPart } from "./text/parseCitations";
+export { excerpt } from "./text/excerpt";
+export { formatForCopy } from "./text/formatForCopy";
