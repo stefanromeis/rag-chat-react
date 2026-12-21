@@ -63,7 +63,20 @@ function renderBlock(block: Block, i: number, renderCite: CiteRenderer): ReactNo
 }
 
 /** Renders an answer's text: the small markdown subset plus citation tags. React elements only, never raw HTML. */
-export function AnswerContent({ message, renderCite = defaultCite }: { message: AssistantMessage; renderCite?: CiteRenderer }) {
+export function AnswerContent({
+  message,
+  renderCite = defaultCite,
+  dim = false,
+}: {
+  message: AssistantMessage;
+  renderCite?: CiteRenderer;
+  dim?: boolean;
+}) {
   const blocks = parseMarkdown(message.content, message.sources.length, { streaming: message.status === "streaming" });
-  return <div className="rc-answer-text">{blocks.map((block, i) => renderBlock(block, i, renderCite))}</div>;
+  if (blocks.length === 0) return null;
+  return (
+    <div className={dim ? "rc-answer-text rc-dim" : "rc-answer-text"}>
+      {blocks.map((block, i) => renderBlock(block, i, renderCite))}
+    </div>
+  );
 }

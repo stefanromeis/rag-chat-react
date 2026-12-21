@@ -9,3 +9,6 @@ export type { RagChatContextValue } from "./components/context.js";
 export { MessageList } from "./components/MessageList.js";
 export { Message } from "./components/Message.js";
 export { Composer } from "./components/Composer.js";
+export { NoAnswer } from "./components/NoAnswer.js";
+export { ErrorNotice } from "./components/ErrorNotice.js";
+export { AnswerFooter } from "./components/AnswerFooter.js";

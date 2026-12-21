@@ -1,16 +1,16 @@
 import { getPhase } from "../chat/selectors.js";
-import type { AssistantMessage, ChatMessage, Source } from "../types.js";
+import { countPassagesAndDocuments } from "../text/sourceGroups.js";
+import type { AssistantMessage, ChatMessage } from "../types.js";
 import { AnswerContent } from "./AnswerContent.js";
+import { AnswerFooter } from "./AnswerFooter.js";
+import { ErrorNotice } from "./ErrorNotice.js";
+import { NoAnswer } from "./NoAnswer.js";
 import { strings } from "./strings.js";
-
-function counts(sources: Source[]) {
-  return { passages: sources.length, documents: new Set(sources.map((s) => s.documentId ?? s.title)).size };
-}
 
 function StatusLine({ message }: { message: AssistantMessage }) {
   const phase = getPhase(message);
   if (phase !== "searching" && phase !== "writing") return null;
-  const { passages, documents } = counts(message.sources);
+  const { passages, documents } = countPassagesAndDocuments(message.sources);
   return (
     <div className="rc-status-line">
       <span>{phase === "searching" ? strings.searching : strings.writingFrom(passages, documents)}</span>
@@ -19,7 +19,7 @@ function StatusLine({ message }: { message: AssistantMessage }) {
   );
 }
 
-export function Message({ message }: { message: ChatMessage; isLast?: boolean }) {
+export function Message({ message, isLast = false }: { message: ChatMessage; isLast?: boolean }) {
   if (message.role === "user") {
     return (
       <div className="rc-msg rc-msg-user">
@@ -36,8 +36,14 @@ export function Message({ message }: { message: ChatMessage; isLast?: boolean })
       aria-busy={streaming || undefined}
     >
       <StatusLine message={message} />
-      <AnswerContent message={message} />
+      {message.status === "no_answer" ? (
+        <NoAnswer message={message} isLast={isLast} />
+      ) : (
+        <AnswerContent message={message} dim={message.status === "error" && message.error?.retryable === true} />
+      )}
       {streaming && message.content !== "" && <span className="rc-caret" aria-hidden="true" />}
+      {(message.status === "done" || message.status === "stopped") && <AnswerFooter message={message} isLast={isLast} />}
+      {message.status === "error" && <ErrorNotice message={message} isLast={isLast} />}
     </article>
   );
 }
