@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["app", "e2e", ".react-router/types/**/*", "*.ts"],
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "rootDirs": [".", "./.react-router/types"],
+    "paths": {
+      "@stefanromeis/rag-chat": ["../../packages/rag-chat/src/index.ts"],
+      "@stefanromeis/rag-chat/mock": ["../../packages/rag-chat/src/mock/index.ts"]
+    }
+  }
+}
