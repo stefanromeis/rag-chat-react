@@ -3,6 +3,7 @@ import { useRagChat, type UseRagChatOptions } from "../chat/useRagChat.js";
 import { Composer } from "./Composer.js";
 import { RagChatProvider, useRagChatContext } from "./context.js";
 import { MessageList } from "./MessageList.js";
+import { SourcePanel } from "./SourcePanel.js";
 
 export type Theme = "light" | "dark" | "system";
 
@@ -46,6 +47,7 @@ export function RagChat({
     <div className={className ? `rc-root ${className}` : "rc-root"} data-theme={theme} data-transparency={transparency}>
       <RagChatProvider chat={chat}>
         <Sheet placeholder={placeholder} emptyState={emptyState} />
+        <SourcePanel />
       </RagChatProvider>
     </div>
   );

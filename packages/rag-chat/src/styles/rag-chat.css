@@ -578,3 +578,176 @@
   font-family: var(--rc-font-serif);
   color: var(--rc-paper-ink);
 }
+
+/* ---------- Source panel: one <dialog>, side panel ≥ 900px, bottom sheet below ---------- */
+
+.rc-panel {
+  margin: 0;
+  padding: 0;
+  color: var(--rc-ink);
+  font-family: var(--rc-font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow: hidden;
+  max-width: none;
+  max-height: none;
+}
+.rc-panel:not([open]) {
+  display: none;
+}
+.rc-panel-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: inherit;
+}
+.rc-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
+}
+.rc-panel-title {
+  margin: 0 0 2px;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.rc-panel-title:focus {
+  outline: none;
+}
+.rc-panel-title:focus-visible {
+  outline: 2px solid var(--rc-accent);
+  outline-offset: 2px;
+}
+.rc-icon-button {
+  flex: none;
+  width: var(--rc-hit);
+  padding: 0;
+}
+.rc-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 16px;
+}
+.rc-paper {
+  margin: 0;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: var(--rc-paper);
+  color: var(--rc-paper-ink);
+  font-family: var(--rc-font-serif);
+  font-size: 17px;
+  line-height: 1.7;
+  box-shadow: 0 1px 2px rgba(16, 26, 36, 0.08);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rc-mark {
+  background: var(--rc-mark);
+  color: var(--rc-mark-ink);
+  border-radius: 3px;
+  padding: 0 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.rc-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--rc-faint);
+}
+.rc-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rc-switch {
+  min-width: var(--rc-hit);
+  height: var(--rc-hit);
+  border-radius: 8px;
+  border: 1px solid var(--rc-control-border);
+  background: var(--rc-control-bg);
+  color: var(--rc-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.rc-switch[aria-current="true"] {
+  background: var(--rc-accent);
+  border-color: var(--rc-accent);
+  color: var(--rc-on-accent);
+}
+.rc-panel a.rc-button {
+  text-decoration: none;
+}
+.rc-handle {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .rc-panel {
+    position: fixed;
+    inset: 16px 16px 16px auto;
+    width: 440px;
+    height: auto;
+  }
+  .rc-panel::backdrop {
+    background: transparent;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .rc-panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-height: 75dvh;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .rc-panel::backdrop {
+    background: var(--rc-scrim);
+  }
+  .rc-handle {
+    display: block;
+    flex: none;
+    height: 24px;
+    cursor: grab;
+    touch-action: none;
+    position: relative;
+  }
+  .rc-handle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: var(--rc-dash);
+  }
+  .rc-panel-head {
+    padding-top: 0;
+  }
+}
+
+/* The dialog lives in the top layer: give it the solid surface when glass is off. */
+.rc-root[data-transparency="reduce"] .rc-panel {
+  background: var(--rc-surface-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

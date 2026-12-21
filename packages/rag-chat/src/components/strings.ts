@@ -22,4 +22,10 @@ export const strings = {
   askAgain: "Ask again",
   tryAgain: "Try again",
   editQuestion: "Edit question",
+  sources: "Sources",
+  close: "Close",
+  sourceNamed: (n: number, title: string) => `Source ${n}: ${title}`,
+  sourceOf: (n: number, total: number) => `Source ${n} of ${total}`,
+  citedTimes: (count: number) => (count === 2 ? "Cited twice in this answer" : `Cited ${count} times in this answer`),
+  openPage: (page?: number) => (page === undefined ? "Open document" : `Open page ${page}`),
 };
