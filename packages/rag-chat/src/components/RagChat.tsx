@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useRagChat, type UseRagChatOptions } from "../chat/useRagChat.js";
 import { Composer } from "./Composer.js";
 import { RagChatProvider, useRagChatContext } from "./context.js";
+import { EmptyState } from "./EmptyState.js";
 import { MessageList } from "./MessageList.js";
 import { SourcePanel } from "./SourcePanel.js";
 
@@ -20,11 +21,16 @@ export type RagChatProps = UseRagChatOptions & {
   className?: string;
 };
 
-function Sheet({ placeholder, emptyState }: { placeholder?: string; emptyState?: ReactNode }) {
+function Sheet({
+  placeholder,
+  emptyState,
+  documents,
+  suggestions,
+}: Pick<RagChatProps, "placeholder" | "emptyState" | "documents" | "suggestions">) {
   const { messages } = useRagChatContext();
   return (
     <section className="rc-sheet rc-glass">
-      {messages.length === 0 && emptyState}
+      {messages.length === 0 && (emptyState ?? <EmptyState documents={documents} suggestions={suggestions} />)}
       <MessageList />
       <Composer placeholder={placeholder} />
     </section>
@@ -36,8 +42,8 @@ export function RagChat({
   placeholder,
   theme = "system",
   emptyState,
-  documents: _documents,
-  suggestions: _suggestions,
+  documents,
+  suggestions,
   transparency = "auto",
   className,
   ...options
@@ -46,7 +52,7 @@ export function RagChat({
   return (
     <div className={className ? `rc-root ${className}` : "rc-root"} data-theme={theme} data-transparency={transparency}>
       <RagChatProvider chat={chat}>
-        <Sheet placeholder={placeholder} emptyState={emptyState} />
+        <Sheet placeholder={placeholder} emptyState={emptyState} documents={documents} suggestions={suggestions} />
         <SourcePanel />
       </RagChatProvider>
     </div>
