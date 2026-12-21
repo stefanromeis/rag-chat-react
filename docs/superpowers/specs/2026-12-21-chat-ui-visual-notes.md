@@ -49,7 +49,7 @@ The package ships **system font stacks** as defaults, so it forces no web font o
 | `--rc-mark-soft` | `#FFF5C4` | `#2F2B16` | other cited ranges in the same passage |
 | `--rc-user-bg` / `--rc-user-ink` | `#101A24` / `#F3F6F8` | `#E8EDF1` / `#0E1520` | question bubble |
 | `--rc-input-bg` | `#FFFFFF` | `#18222D` | composer |
-| `--rc-dash` | `rgba(16,26,36,.45)` | `rgba(232,237,241,.45)` | not-found outline (1.5px dashed) |
+| `--rc-dash` | `rgba(16,26,36,.52)` | `rgba(232,237,241,.45)` | not-found outline (1.5px dashed) |
 | `--rc-error-bg` / `-border` / `-ink` | `#FDECEC` / `#E3A1A5` / `#8A1820` | `#3A1518` / `#8C3A40` / `#FFD3D5` | error alert |
 | `--rc-scrim` | `rgba(16,26,36,.35)` | `rgba(4,8,12,.5)` | behind the mobile sheet |
 

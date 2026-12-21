@@ -28,7 +28,7 @@
   --rc-user-bg: #101a24;
   --rc-user-ink: #f3f6f8;
   --rc-input-bg: #ffffff;
-  --rc-dash: rgba(16, 26, 36, 0.45);
+  --rc-dash: rgba(16, 26, 36, 0.52);
   --rc-error-bg: #fdecec;
   --rc-error-border: #e3a1a5;
   --rc-error-ink: #8a1820;
@@ -817,5 +817,19 @@
 @media (max-width: 640px) {
   .rc-empty {
     padding: 32px 16px 8px;
+  }
+}
+
+/* ---------- Layout fixes ---------- */
+
+/* The composer box carries the focus ring; the textarea inside it draws none of its own. */
+.rc-root .rc-input:focus-visible {
+  outline: none;
+}
+
+/* Wide screens: make room so the side panel sits beside the conversation, not over it. */
+@media (min-width: 900px) {
+  .rc-root[data-source-open] {
+    padding-right: 456px;
   }
 }

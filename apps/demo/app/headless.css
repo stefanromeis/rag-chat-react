@@ -1,0 +1,14 @@
+/* The headless example: bare markup over the hook, scoped so it never leaks into the playground. */
+.headless { font-family: system-ui, sans-serif; padding: 16px; line-height: 1.5; }
+.headless.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; max-width: 1100px; margin: 0 auto; }
+.headless .toolbar, .headless .composer { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.headless .composer input { flex: 1; min-width: 200px; padding: 6px 8px; }
+.headless .user { font-weight: 600; margin: 16px 0 4px; }
+.headless article { border: 1px solid #ccc; border-radius: 6px; padding: 8px 12px; }
+.headless article[data-status="no_answer"] { border-style: dashed; }
+.headless article[data-status="error"] { border-color: #c33; }
+.headless .meta { font-size: 12px; color: #555; }
+.headless .cite { font-size: 12px; padding: 0 4px; margin: 0 1px; cursor: pointer; }
+.headless aside { border-left: 1px solid #ccc; padding-left: 16px; }
+.headless mark { background: #ffe66b; }
+@media (max-width: 800px) { .headless.layout { grid-template-columns: 1fr; } .headless aside { border-left: 0; padding-left: 0; } }

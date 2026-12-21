@@ -1,0 +1,131 @@
+/* Demo page only: the CMYK halftone backdrop the glass sits on, the toolbar, and the web fonts. */
+
+.pg {
+  --pg-bg: #e8edf1;
+  --pg-ink: #101a24;
+  --pg-muted: #33404c;
+  --pg-bar: rgba(250, 252, 253, 0.74);
+  --pg-border: rgba(16, 26, 36, 0.16);
+  --pg-dot-c: rgba(0, 150, 210, 0.32);
+  --pg-dot-m: rgba(220, 0, 130, 0.22);
+  --pg-dot-y: rgba(240, 200, 0, 0.38);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--pg-bg);
+  color: var(--pg-ink);
+  font-family: "Geist Variable", system-ui, sans-serif;
+}
+.pg[data-theme="dark"] {
+  --pg-bg: #0e1520;
+  --pg-ink: #e8edf1;
+  --pg-muted: #b4c0cb;
+  --pg-bar: rgba(20, 28, 38, 0.7);
+  --pg-border: rgba(255, 255, 255, 0.18);
+  --pg-dot-c: rgba(40, 170, 230, 0.3);
+  --pg-dot-m: rgba(230, 40, 150, 0.22);
+  --pg-dot-y: rgba(240, 200, 40, 0.2);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .pg[data-theme="system"] {
+    --pg-bg: #0e1520;
+    --pg-ink: #e8edf1;
+    --pg-muted: #b4c0cb;
+    --pg-bar: rgba(20, 28, 38, 0.7);
+    --pg-border: rgba(255, 255, 255, 0.18);
+    --pg-dot-c: rgba(40, 170, 230, 0.3);
+    --pg-dot-m: rgba(230, 40, 150, 0.22);
+    --pg-dot-y: rgba(240, 200, 40, 0.2);
+    color-scheme: dark;
+  }
+}
+
+.pg .rc-root {
+  --rc-font-sans: "Geist Variable", system-ui, sans-serif;
+  --rc-font-serif: "Source Serif 4 Variable", Georgia, serif;
+}
+
+/* Three dot screens at the classic CMY angles, fading out toward the middle so the glass has something to blur. */
+.pg-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.pg-screen {
+  position: absolute;
+  inset: -50%;
+  background-size: 9px 9px;
+  -webkit-mask-image: radial-gradient(ellipse at var(--at), #000 0%, transparent 55%);
+  mask-image: radial-gradient(ellipse at var(--at), #000 0%, transparent 55%);
+}
+.pg-cyan {
+  --at: 30% 35%;
+  background-image: radial-gradient(circle, var(--pg-dot-c) 2.2px, transparent 2.6px);
+  transform: rotate(15deg);
+}
+.pg-magenta {
+  --at: 70% 60%;
+  background-image: radial-gradient(circle, var(--pg-dot-m) 2.2px, transparent 2.6px);
+  transform: rotate(75deg);
+}
+.pg-yellow {
+  --at: 45% 75%;
+  background-image: radial-gradient(circle, var(--pg-dot-y) 2.4px, transparent 2.8px);
+}
+
+.pg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px auto 0;
+  padding: 8px 14px;
+  width: min(760px, calc(100% - 24px));
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 1px solid var(--pg-border);
+  background: var(--pg-bar);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  font-size: 13px;
+}
+.pg-brand {
+  font-size: 14px;
+  margin-right: auto;
+}
+.pg-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pg-muted);
+}
+.pg-field select {
+  font: inherit;
+  color: var(--pg-ink);
+  background: transparent;
+  border: 1px solid var(--pg-border);
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+.pg-link {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.pg-main {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+}
+@media (max-width: 640px) {
+  .pg-main {
+    padding: 8px 0 0;
+  }
+  .pg .rc-sheet {
+    border-radius: 16px 16px 0 0;
+  }
+}

@@ -12,6 +12,7 @@ export default defineConfig(({ command }) => ({
       ? {
           alias: [
             { find: /^@stefanromeis\/rag-chat\/mock$/, replacement: pkgSrc("mock/index.ts") },
+            { find: /^@stefanromeis\/rag-chat\/styles\.css$/, replacement: pkgSrc("styles/rag-chat.css") },
             { find: /^@stefanromeis\/rag-chat$/, replacement: pkgSrc("index.ts") },
           ],
         }

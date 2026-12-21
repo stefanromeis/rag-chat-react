@@ -1,14 +1,2 @@
-/* Bare layout only: the styled components arrive in week 2. */
-body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; line-height: 1.5; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; max-width: 1100px; margin: 0 auto; }
-.toolbar, .composer { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-.composer input { flex: 1; min-width: 200px; padding: 6px 8px; }
-.user { font-weight: 600; margin: 16px 0 4px; }
-article { border: 1px solid #ccc; border-radius: 6px; padding: 8px 12px; }
-article[data-status="no_answer"] { border-style: dashed; }
-article[data-status="error"] { border-color: #c33; }
-.meta { font-size: 12px; color: #555; }
-.cite { font-size: 12px; padding: 0 4px; margin: 0 1px; cursor: pointer; }
-aside { border-left: 1px solid #ccc; padding-left: 16px; }
-mark { background: #ffe66b; }
-@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } aside { border-left: 0; padding-left: 0; } }
+/* Global reset only; each route brings its own styles. */
+html, body { margin: 0; }

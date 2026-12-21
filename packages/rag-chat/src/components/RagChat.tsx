@@ -50,7 +50,12 @@ export function RagChat({
 }: RagChatProps) {
   const chat = useRagChat(options);
   return (
-    <div className={className ? `rc-root ${className}` : "rc-root"} data-theme={theme} data-transparency={transparency}>
+    <div
+      className={className ? `rc-root ${className}` : "rc-root"}
+      data-theme={theme}
+      data-transparency={transparency}
+      data-source-open={chat.activeSource ? "" : undefined}
+    >
       <RagChatProvider chat={chat}>
         <Sheet placeholder={placeholder} emptyState={emptyState} documents={documents} suggestions={suggestions} />
         <SourcePanel />
