@@ -5,3 +5,6 @@ export { decodeEvent, ProtocolError } from "./stream/decodeEvent";
 export { normalizeHighlights } from "./stream/normalizeHighlights";
 export { createFetchTransport } from "./transport/fetchTransport";
 export type { FetchTransportOptions } from "./transport/fetchTransport";
+export { buildHistory, chatReducer, initialChatState } from "./chat/chatReducer";
+export { getPhase } from "./chat/selectors";
+export type { Phase } from "./chat/selectors";

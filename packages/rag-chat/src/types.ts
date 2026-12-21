@@ -30,3 +30,32 @@ export type HistoryItem = { role: "user" | "assistant"; content: string };
 export type AskRequest = { question: string; history: HistoryItem[] };
 
 export type Transport = (request: AskRequest, signal: AbortSignal) => AsyncIterable<RagEvent>;
+
+export type UserMessage = { id: string; role: "user"; content: string };
+
+export type AssistantStatus = "streaming" | "done" | "no_answer" | "error" | "stopped";
+
+export type AssistantMessage = {
+  id: string;
+  role: "assistant";
+  content: string;
+  sources: Source[];
+  status: AssistantStatus;
+  noAnswerReason?: string;
+  error?: { kind: ErrorKind; message: string; retryable: boolean; code?: string };
+};
+
+export type ChatMessage = UserMessage | AssistantMessage;
+
+export type ChatStatus = "idle" | "streaming";
+
+export type ChatState = { messages: ChatMessage[]; status: ChatStatus };
+
+export type ChatAction =
+  | { type: "ask"; userId: string; assistantId: string; question: string }
+  | { type: "event"; assistantId: string; event: RagEvent }
+  | { type: "stop"; assistantId: string }
+  /** The stream finished; an answer still streaming at this point was cut off. */
+  | { type: "end"; assistantId: string }
+  /** Removes the last user + assistant pair (used by retry and editLast). */
+  | { type: "retry" };
