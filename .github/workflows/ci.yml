@@ -19,3 +19,16 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter demo exec playwright install --with-deps chromium
       - run: pnpm e2e
+
+  react18:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @stefanromeis/rag-chat add -D react@18 react-dom@18 @types/react@18 @types/react-dom@18
+      - run: pnpm --filter @stefanromeis/rag-chat test

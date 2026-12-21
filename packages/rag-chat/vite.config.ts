@@ -1,11 +1,27 @@
-import { defineConfig } from "vitest/config";
+import { readFileSync } from "node:fs";
+import { defineConfig, type Plugin } from "vitest/config";
 import dts from "vite-plugin-dts";
 
+/** Ships the stylesheet as its own file (dist/rag-chat.css) instead of injecting it from JS. */
+function copyStylesheet(): Plugin {
+  return {
+    name: "rag-chat-stylesheet",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "rag-chat.css",
+        source: readFileSync(new URL("./src/styles/rag-chat.css", import.meta.url), "utf8"),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [dts({ include: ["src"], exclude: ["test"] })],
+  plugins: [dts({ include: ["src"], exclude: ["test"] }), copyStylesheet()],
   build: {
     lib: {
-      entry: { index: "src/index.ts", mock: "src/mock/index.ts" },
+      entry: { index: "src/index.ts", core: "src/core.ts", mock: "src/mock/index.ts" },
       formats: ["es"],
     },
     rollupOptions: {

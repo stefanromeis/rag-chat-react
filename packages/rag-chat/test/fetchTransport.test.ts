@@ -79,6 +79,17 @@ describe("createFetchTransport", () => {
     expect(await run(fakeFetch(res).fn)).toEqual([{ type: "done" }]);
   });
 
+  it("cancels the body of a non-OK response", async () => {
+    let cancelled = false;
+    const body = new ReadableStream({
+      cancel() {
+        cancelled = true;
+      },
+    });
+    await run(fakeFetch(new Response(body, { status: 503 })).fn);
+    expect(cancelled).toBe(true);
+  });
+
   it("turns a network failure into a retryable error event", async () => {
     const { fn } = fakeFetch(() => Promise.reject(new TypeError("Failed to fetch")));
     expect(await run(fn)).toEqual([{ type: "error", kind: "network", message: "Network error", retryable: true }]);

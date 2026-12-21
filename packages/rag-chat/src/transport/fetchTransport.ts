@@ -30,6 +30,7 @@ export function createFetchTransport(options: FetchTransportOptions): Transport 
 
     if (!response.ok || !response.body) {
       const status = response.status;
+      await response.body?.cancel().catch(() => {}); // release the connection now
       yield {
         type: "error",
         kind: "http",

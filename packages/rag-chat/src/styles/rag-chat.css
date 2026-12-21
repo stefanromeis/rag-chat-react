@@ -1,0 +1,104 @@
+/* @stefanromeis/rag-chat — "Glass over halftone". Every value is a --rc-* custom property; override them on .rc-root. */
+
+:where(.rc-root) {
+  --rc-font-sans: system-ui, sans-serif;
+  --rc-font-serif: Georgia, serif;
+  --rc-bg: #e8edf1;
+  --rc-glass-bg: rgba(250, 252, 253, 0.74);
+  --rc-glass-border: rgba(255, 255, 255, 0.75);
+  --rc-glass-blur: 28px;
+  --rc-glass-saturate: 170%;
+  --rc-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 48px rgba(18, 40, 60, 0.14);
+  --rc-surface-solid: #f3f6f8;
+  --rc-ink: #101a24;
+  --rc-muted: #33404c;
+  --rc-faint: rgba(16, 26, 36, 0.12);
+  --rc-control-bg: rgba(255, 255, 255, 0.65);
+  --rc-control-border: rgba(16, 26, 36, 0.16);
+  --rc-accent: #006a8c;
+  --rc-on-accent: #ffffff;
+  --rc-cite-bg: #e3f2f8;
+  --rc-cite-border: #8cc6d9;
+  --rc-cite-ink: #00546f;
+  --rc-paper: #ffffff;
+  --rc-paper-ink: #26313c;
+  --rc-mark: #ffe66b;
+  --rc-mark-ink: #101a24;
+  --rc-mark-soft: #fff5c4;
+  --rc-user-bg: #101a24;
+  --rc-user-ink: #f3f6f8;
+  --rc-input-bg: #ffffff;
+  --rc-dash: rgba(16, 26, 36, 0.45);
+  --rc-error-bg: #fdecec;
+  --rc-error-border: #e3a1a5;
+  --rc-error-ink: #8a1820;
+  --rc-scrim: rgba(16, 26, 36, 0.35);
+}
+
+.rc-root[data-theme="dark"] {
+  --rc-bg: #0e1520;
+  --rc-glass-bg: rgba(20, 28, 38, 0.7);
+  --rc-glass-border: rgba(255, 255, 255, 0.1);
+  --rc-glass-saturate: 160%;
+  --rc-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 48px rgba(0, 0, 0, 0.3);
+  --rc-surface-solid: #18212b;
+  --rc-ink: #e8edf1;
+  --rc-muted: #b4c0cb;
+  --rc-faint: rgba(255, 255, 255, 0.12);
+  --rc-control-bg: rgba(255, 255, 255, 0.07);
+  --rc-control-border: rgba(255, 255, 255, 0.18);
+  --rc-accent: #5ccbeb;
+  --rc-on-accent: #0e1520;
+  --rc-cite-bg: #163240;
+  --rc-cite-border: #2f6577;
+  --rc-cite-ink: #a6e3f5;
+  --rc-paper: #18222d;
+  --rc-paper-ink: #cdd6de;
+  --rc-mark: #5a4f12;
+  --rc-mark-ink: #fff6cf;
+  --rc-mark-soft: #2f2b16;
+  --rc-user-bg: #e8edf1;
+  --rc-user-ink: #0e1520;
+  --rc-input-bg: #18222d;
+  --rc-dash: rgba(232, 237, 241, 0.45);
+  --rc-error-bg: #3a1518;
+  --rc-error-border: #8c3a40;
+  --rc-error-ink: #ffd3d5;
+  --rc-scrim: rgba(4, 8, 12, 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  .rc-root[data-theme="system"] {
+    --rc-bg: #0e1520;
+    --rc-glass-bg: rgba(20, 28, 38, 0.7);
+    --rc-glass-border: rgba(255, 255, 255, 0.1);
+    --rc-glass-saturate: 160%;
+    --rc-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 48px rgba(0, 0, 0, 0.3);
+    --rc-surface-solid: #18212b;
+    --rc-ink: #e8edf1;
+    --rc-muted: #b4c0cb;
+    --rc-faint: rgba(255, 255, 255, 0.12);
+    --rc-control-bg: rgba(255, 255, 255, 0.07);
+    --rc-control-border: rgba(255, 255, 255, 0.18);
+    --rc-accent: #5ccbeb;
+    --rc-on-accent: #0e1520;
+    --rc-cite-bg: #163240;
+    --rc-cite-border: #2f6577;
+    --rc-cite-ink: #a6e3f5;
+    --rc-paper: #18222d;
+    --rc-paper-ink: #cdd6de;
+    --rc-mark: #5a4f12;
+    --rc-mark-ink: #fff6cf;
+    --rc-mark-soft: #2f2b16;
+    --rc-user-bg: #e8edf1;
+    --rc-user-ink: #0e1520;
+    --rc-input-bg: #18222d;
+    --rc-dash: rgba(232, 237, 241, 0.45);
+    --rc-error-bg: #3a1518;
+    --rc-error-border: #8c3a40;
+    --rc-error-ink: #ffd3d5;
+    --rc-scrim: rgba(4, 8, 12, 0.5);
+    color-scheme: dark;
+  }
+}

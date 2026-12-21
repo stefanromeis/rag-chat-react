@@ -1,11 +1,12 @@
 import { act, render } from "@testing-library/react";
-import { Activity } from "react";
+import * as React from "react";
+const { Activity } = React as unknown as { Activity: React.FC<{ mode: "visible" | "hidden"; children: React.ReactNode }> };
 import { useRagChat, type UseRagChatResult } from "../src/chat/useRagChat";
 import type { AskRequest, AssistantMessage, RagEvent, Transport } from "../src/types";
 import { controlledTransport } from "./controlledTransport";
 
 describe("useRagChat effect cleanup", () => {
-  it("a chat hidden mid-stream comes back stopped, not stuck streaming", async () => {
+  it.skipIf(!("Activity" in React))("a chat hidden mid-stream comes back stopped, not stuck streaming", async () => {
     const ctl = controlledTransport();
     let chat!: UseRagChatResult;
     function Chat() {
