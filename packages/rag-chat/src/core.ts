@@ -13,3 +13,5 @@ export { citedSources, parseCitations } from "./text/parseCitations.js";
 export type { CitationPart } from "./text/parseCitations.js";
 export { excerpt } from "./text/excerpt.js";
 export { formatForCopy } from "./text/formatForCopy.js";
+export { parseMarkdown } from "./text/parseMarkdown.js";
+export type { Block, Inline } from "./text/parseMarkdown.js";

@@ -1,0 +1,69 @@
+import { Fragment, type ReactNode } from "react";
+import { parseMarkdown, type Block, type Inline } from "../text/parseMarkdown.js";
+import type { AssistantMessage } from "../types.js";
+
+type CiteRenderer = (cite: Extract<Inline, { type: "cite" }>, key: string) => ReactNode;
+
+const defaultCite: CiteRenderer = (cite, key) => (
+  <button key={key} type="button" className="rc-cite" aria-label={`Source ${cite.n}`}>
+    {cite.n}
+  </button>
+);
+
+function withBreaks(text: string, key: string): ReactNode {
+  const lines = text.split("\n");
+  return lines.map((line, i) => (
+    <Fragment key={`${key}-${i}`}>
+      {i > 0 && <br />}
+      {line}
+    </Fragment>
+  ));
+}
+
+function renderInline(nodes: Inline[], renderCite: CiteRenderer, prefix: string): ReactNode[] {
+  return nodes.map((node, i) => {
+    const key = `${prefix}-${i}`;
+    switch (node.type) {
+      case "text":
+        return <Fragment key={key}>{withBreaks(node.text, key)}</Fragment>;
+      case "strong":
+        return <strong key={key}>{renderInline(node.children, renderCite, key)}</strong>;
+      case "em":
+        return <em key={key}>{renderInline(node.children, renderCite, key)}</em>;
+      case "code":
+        return <code key={key}>{node.text}</code>;
+      case "cite":
+        return renderCite(node, key);
+    }
+  });
+}
+
+function renderBlock(block: Block, i: number, renderCite: CiteRenderer): ReactNode {
+  const key = `b${i}`;
+  switch (block.type) {
+    case "paragraph":
+      return <p key={key}>{renderInline(block.children, renderCite, key)}</p>;
+    case "heading":
+      return (
+        <p key={key} role="heading" aria-level={3} className="rc-answer-heading">
+          {renderInline(block.children, renderCite, key)}
+        </p>
+      );
+    case "list": {
+      const List = block.ordered ? "ol" : "ul";
+      return (
+        <List key={key}>
+          {block.items.map((item, j) => (
+            <li key={j}>{renderInline(item, renderCite, `${key}-${j}`)}</li>
+          ))}
+        </List>
+      );
+    }
+  }
+}
+
+/** Renders an answer's text: the small markdown subset plus citation tags. React elements only, never raw HTML. */
+export function AnswerContent({ message, renderCite = defaultCite }: { message: AssistantMessage; renderCite?: CiteRenderer }) {
+  const blocks = parseMarkdown(message.content, message.sources.length, { streaming: message.status === "streaming" });
+  return <div className="rc-answer-text">{blocks.map((block, i) => renderBlock(block, i, renderCite))}</div>;
+}
