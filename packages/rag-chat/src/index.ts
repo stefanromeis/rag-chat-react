@@ -8,3 +8,5 @@ export type { FetchTransportOptions } from "./transport/fetchTransport";
 export { buildHistory, chatReducer, initialChatState } from "./chat/chatReducer";
 export { getPhase } from "./chat/selectors";
 export type { Phase } from "./chat/selectors";
+export { useRagChat } from "./chat/useRagChat";
+export type { ActiveSource, UseRagChatOptions, UseRagChatResult } from "./chat/useRagChat";
