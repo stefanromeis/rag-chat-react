@@ -1,4 +1,4 @@
-import type { Range, Source } from "../types";
+import type { Range, Source } from "../types.js";
 
 /** Short preview text: the given range, else the start of the passage, cut at a word boundary. */
 export function excerpt(source: Source, range?: Range, maxChars = 160): string {

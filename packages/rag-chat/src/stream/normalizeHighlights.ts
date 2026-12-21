@@ -1,4 +1,4 @@
-import type { Range } from "../types";
+import type { Range } from "../types.js";
 
 /**
  * Turns untrusted highlight ranges into safe ones: keeps only integer pairs with

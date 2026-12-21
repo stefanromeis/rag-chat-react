@@ -1,4 +1,4 @@
-import type { AssistantMessage, ChatAction, ChatMessage, ChatState, HistoryItem } from "../types";
+import type { AssistantMessage, ChatAction, ChatMessage, ChatState, HistoryItem } from "../types.js";
 
 export const initialChatState: ChatState = { messages: [], status: "idle" };
 
@@ -69,16 +69,18 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
 }
 
 /**
- * The history sent with a new question: user turns plus finished (done or stopped)
- * non-empty answers, the last `max` items, starting with a user turn.
+ * The history sent with a new question: question + answer pairs whose answer finished
+ * (done or stopped) with text, so user and assistant turns always alternate. The last
+ * `max` items, starting with a user turn.
  */
 export function buildHistory(messages: ChatMessage[], max: number): HistoryItem[] {
   const items: HistoryItem[] = [];
-  for (const m of messages) {
-    if (m.role === "user") items.push({ role: "user", content: m.content });
-    else if ((m.status === "done" || m.status === "stopped") && m.content.trim() !== "") {
-      items.push({ role: "assistant", content: m.content });
-    }
+  for (let i = 1; i < messages.length; i++) {
+    const question = messages[i - 1]!;
+    const answer = messages[i]!;
+    if (question.role !== "user" || answer.role !== "assistant") continue;
+    if ((answer.status !== "done" && answer.status !== "stopped") || answer.content.trim() === "") continue;
+    items.push({ role: "user", content: question.content }, { role: "assistant", content: answer.content });
   }
   const trimmed = max > 0 ? items.slice(-max) : [];
   while (trimmed[0]?.role === "assistant") trimmed.shift();

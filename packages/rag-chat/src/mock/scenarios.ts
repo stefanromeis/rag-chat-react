@@ -1,4 +1,4 @@
-import type { Range, Source } from "../types";
+import type { Range, Source } from "../types.js";
 
 export type ScenarioName = "answer" | "no_answer" | "error_retryable" | "error_fatal" | "http_500" | "cut_off" | "slow";
 

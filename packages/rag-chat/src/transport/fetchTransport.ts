@@ -1,6 +1,6 @@
-import { decodeEvent, ProtocolError } from "../stream/decodeEvent";
-import { parseSse } from "../stream/parseSse";
-import type { RagEvent, Transport } from "../types";
+import { decodeEvent, ProtocolError } from "../stream/decodeEvent.js";
+import { parseSse } from "../stream/parseSse.js";
+import type { RagEvent, Transport } from "../types.js";
 
 export type FetchTransportOptions = {
   endpoint: string;
@@ -37,6 +37,14 @@ export function createFetchTransport(options: FetchTransportOptions): Transport 
         retryable: status >= 500 || status === 429,
         code: String(status),
       };
+      return;
+    }
+
+    const contentType = response.headers.get("Content-Type") ?? "";
+    if (!contentType.toLowerCase().includes("text/event-stream")) {
+      // e.g. a wrong endpoint answering with the app's index.html: not an answer that was cut off.
+      await response.body.cancel().catch(() => {});
+      yield { type: "error", kind: "protocol", message: "Invalid response from server", retryable: false };
       return;
     }
 

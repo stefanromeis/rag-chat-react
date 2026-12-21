@@ -117,7 +117,7 @@ describe("buildHistory", () => {
     status,
   });
 
-  it("keeps done/stopped answers, drops errors, no_answers and empty answers", () => {
+  it("keeps question/answer pairs whose answer is done or stopped, so turns alternate", () => {
     const messages = [
       user("u1", "Q1"), answer("a1", "A1", "done"),
       user("u2", "Q2"), answer("a2", "partial", "error"),
@@ -127,9 +127,7 @@ describe("buildHistory", () => {
     ];
     expect(buildHistory(messages, 10)).toEqual([
       { role: "user", content: "Q1" }, { role: "assistant", content: "A1" },
-      { role: "user", content: "Q2" }, { role: "user", content: "Q3" },
       { role: "user", content: "Q4" }, { role: "assistant", content: "A4 part" },
-      { role: "user", content: "Q5" },
     ]);
   });
 

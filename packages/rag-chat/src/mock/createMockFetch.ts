@@ -1,4 +1,4 @@
-import { answerSources, answerText, noAnswerSources, tokenize, type ScenarioName } from "./scenarios";
+import { answerSources, answerText, noAnswerSources, tokenize, type ScenarioName } from "./scenarios.js";
 
 export type MockFetchOptions = {
   scenario: ScenarioName | ((question: string) => ScenarioName);

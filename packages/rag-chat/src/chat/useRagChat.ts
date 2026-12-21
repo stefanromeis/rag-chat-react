@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { createFetchTransport } from "../transport/fetchTransport";
-import type { AskRequest, ChatAction, ChatMessage, ChatState, ChatStatus, RagEvent, Source, Transport } from "../types";
-import { buildHistory, chatReducer, initialChatState } from "./chatReducer";
-import { createId } from "./createId";
+import { createFetchTransport } from "../transport/fetchTransport.js";
+import type { AskRequest, ChatAction, ChatMessage, ChatState, ChatStatus, RagEvent, Source, Transport } from "../types.js";
+import { buildHistory, chatReducer, initialChatState } from "./chatReducer.js";
+import { createId } from "./createId.js";
 
 export type UseRagChatOptions = {
   endpoint?: string;
@@ -61,12 +61,17 @@ export function useRagChat(options: UseRagChatOptions): UseRagChatResult {
     dispatch(action);
   }, []);
 
+  // Runs on unmount, and also when React hides the chat (<Activity>) or Fast Refresh re-runs effects:
+  // then the state survives, so the answer must not stay "streaming" with nothing feeding it.
   useEffect(
     () => () => {
-      flightRef.current?.controller.abort();
+      const flight = flightRef.current;
+      if (!flight) return;
       flightRef.current = null;
+      flight.controller.abort();
+      send({ type: "stop", assistantId: flight.assistantId });
     },
-    [],
+    [send],
   );
 
   const start = useCallback(
@@ -88,7 +93,11 @@ export function useRagChat(options: UseRagChatOptions): UseRagChatResult {
           for await (const event of transport(request, signal)) {
             if (signal.aborted) return;
             send({ type: "event", assistantId: flight.assistantId, event });
-            if (TERMINAL.has(event.type)) break;
+            if (TERMINAL.has(event.type)) {
+              // Free the chat for the next question now; closing the old stream can take a while.
+              if (flightRef.current === flight) flightRef.current = null;
+              break;
+            }
           }
           if (!signal.aborted) send({ type: "end", assistantId: flight.assistantId });
         } catch (error) {

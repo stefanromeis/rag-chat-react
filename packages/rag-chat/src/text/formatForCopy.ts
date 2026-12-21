@@ -1,5 +1,5 @@
-import type { AssistantMessage } from "../types";
-import { citedSources, parseCitations } from "./parseCitations";
+import type { AssistantMessage } from "../types.js";
+import { citedSources, parseCitations } from "./parseCitations.js";
 
 /**
  * Plain text for the clipboard. "markers" (default) keeps [n] and appends the cited

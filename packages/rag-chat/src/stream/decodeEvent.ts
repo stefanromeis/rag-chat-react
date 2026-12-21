@@ -1,6 +1,6 @@
-import type { RagEvent, Source } from "../types";
-import { normalizeHighlights } from "./normalizeHighlights";
-import type { SseFrame } from "./parseSse";
+import type { RagEvent, Source } from "../types.js";
+import { normalizeHighlights } from "./normalizeHighlights.js";
+import type { SseFrame } from "./parseSse.js";
 
 /** The backend sent something that does not match the streaming contract. */
 export class ProtocolError extends Error {

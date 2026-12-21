@@ -67,6 +67,18 @@ describe("createFetchTransport", () => {
     expect((await run(fakeFetch(new Response("", { status: 429 })).fn))[0]).toMatchObject({ retryable: true });
   });
 
+  it("turns a 200 response that is not an event stream into a protocol error", async () => {
+    const html = new Response("<!doctype html><html></html>", { status: 200, headers: { "Content-Type": "text/html" } });
+    expect(await run(fakeFetch(html).fn)).toEqual([
+      { type: "error", kind: "protocol", message: "Invalid response from server", retryable: false },
+    ]);
+  });
+
+  it("accepts an event-stream content type with parameters", async () => {
+    const res = new Response(sse(["done", {}]), { headers: { "Content-Type": "text/event-stream; charset=utf-8" } });
+    expect(await run(fakeFetch(res).fn)).toEqual([{ type: "done" }]);
+  });
+
   it("turns a network failure into a retryable error event", async () => {
     const { fn } = fakeFetch(() => Promise.reject(new TypeError("Failed to fetch")));
     expect(await run(fn)).toEqual([{ type: "error", kind: "network", message: "Network error", retryable: true }]);

@@ -1,4 +1,4 @@
-import type { AssistantMessage, AssistantStatus } from "../types";
+import type { AssistantMessage, AssistantStatus } from "../types.js";
 
 export type Phase = "searching" | "writing" | Exclude<AssistantStatus, "streaming">;
 
