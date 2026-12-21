@@ -69,11 +69,17 @@ Response: Server-Sent Events, one JSON object per event. **(Claude's call: SSE b
 
 | Event | Payload | Meaning |
 |---|---|---|
-| `sources` | `[{ id, title, page?, url?, passage, highlight?: [start, end] }]` | The passages retrieved for this answer. Sent first. |
-| `token` | `{ text }` | The next piece of the answer. Citations appear in the text as `[1]`, pointing to `sources` by position. |
+| `sources` | `[{ id, documentId?, title, page?, url?, passage, highlights?: [[start, end], …], score? }]` | The passages retrieved for this answer. Sent first. Also sent before `no_answer`, so the UI can show what was checked. |
+| `token` | `{ text }` | The next piece of the answer. Citations appear in the text as `[1]` (or `[1, 3]`), pointing to `sources` by position. |
 | `no_answer` | `{ reason? }` | The documents don't answer the question. |
 | `done` | `{ usage? }` | The answer is finished. |
-| `error` | `{ message, retryable }` | Something failed. |
+| `error` | `{ message, retryable, code? }` | Something failed. `message` is shown to end users, so write it for them. |
+
+Field rules (added 2026-12-21 after the visual design, see `2026-12-21-chat-ui-visual-notes.md`):
+- `id` identifies the passage (chunk); `documentId` groups passages from the same document.
+- `highlights` offsets are UTF-16 code-unit offsets (JavaScript string indices) into `passage`, end exclusive. Python backends must convert from code points. A single `highlight: [start, end]` is still accepted.
+- `score` is 0–1, higher is a closer match. The no-answer state labels low scores as "low match".
+- Which range a given citation refers to is not part of v1; all ranges of an opened source are highlighted.
 
 The hook also accepts a custom `transport` function, so a backend with a different format can be adapted without forking.
 
@@ -89,11 +95,13 @@ The hook also accepts a custom `transport` function, so a backend with a differe
 />
 
 // Headless
-const { messages, ask, stop, retry, status, activeSource, openSource } =
+const { messages, ask, stop, retry, editLast, status, activeSource, openSource, closeSource } =
   useRagChat({ endpoint: "/api/ask" });
 ```
 
-Exported parts: `RagChat`, `MessageList`, `Message`, `Citation`, `SourcePanel`, `Composer`, `NoAnswer`, `useRagChat`, types.
+Exported parts: `RagChat`, `MessageList`, `Message`, `Citation`, `SourcePanel`, `Composer`, `NoAnswer`, `useRagChat`, helpers (`parseCitations`, `excerpt`, `formatForCopy`), types.
+
+Visual direction: "Glass over halftone" (chosen 2026-12-21), tokens and per-state decisions in `2026-12-21-chat-ui-visual-notes.md`.
 
 ## 9. Technical choices (Claude's calls unless noted)
 
