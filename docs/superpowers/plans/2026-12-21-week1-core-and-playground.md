@@ -20,6 +20,8 @@
 - SSE event names are exactly `sources`, `token`, `no_answer`, `done`, `error`. `data:` is JSON. `sources` data is an array; the others are objects as in spec section 7.
 - Citations stay in the answer text as `[n]` (1-based, pointing to `sources` by position). Week 1 doesn't parse them.
 - ESM only. Output in `packages/rag-chat/dist`.
+- Must work in Next.js App Router and React Router v7 / Remix: `dist/index.js` starts with `"use client";` (the mock entry does not need it), and nothing touches `window`/`document` during render.
+- No `crypto.randomUUID()` (missing on plain-`http` non-localhost origins): ids come from a module counter.
 
 ## Review Focus
 
@@ -41,7 +43,9 @@ eslint.config.js                  flat config for the whole repo
 .github/workflows/ci.yml          install, lint, typecheck, test, build, e2e
 packages/rag-chat/
   package.json                    exports ".", "./mock"; peerDeps; scripts
-  vite.config.ts                  lib mode, entries src/index.ts + src/mock/index.ts, dts plugin, vitest config (jsdom)
+  vite.config.ts                  lib mode, entries src/index.ts + src/mock/index.ts, dts plugin, "use client" banner, vitest config (jsdom)
+  scripts/check-dist.mjs          postbuild check of the built entries
+  src/chat/createId.ts            counter-based ids
   tsconfig.json
   src/types.ts                    Source, RagEvent, HistoryItem, AskRequest, Transport, message + state types
   src/stream/parseSse.ts          bytes → SSE frames
@@ -67,7 +71,7 @@ apps/demo/
 ### Task 1: Workspace scaffold and SSE parser
 
 **Files:**
-- Create: all root files above, `packages/rag-chat/{package.json,vite.config.ts,tsconfig.json}`, `src/types.ts`, `src/stream/parseSse.ts`, `src/index.ts`
+- Create: all root files above, `packages/rag-chat/{package.json,vite.config.ts,tsconfig.json,scripts/check-dist.mjs}`, `src/types.ts`, `src/stream/parseSse.ts`, `src/index.ts`
 - Test: `packages/rag-chat/test/parseSse.test.ts`
 
 **Interfaces:**
@@ -119,9 +123,11 @@ it("stops reading when the signal aborts", ...);        // abort after first fra
 
 - [ ] **Step 4: Implement `parseSse`** using `stream.getReader()` and one `TextDecoder` with `{ stream: true }`. Keep a string buffer, split on `\r\n|\r|\n`, and keep the last partial line. A blank line dispatches the frame if it has data. Always `reader.releaseLock()`/`cancel()` in `finally`.
 
-- [ ] **Step 5: Run tests and the build.** Run: `pnpm test && pnpm lint && pnpm typecheck && pnpm build`. Expected: all pass, and `packages/rag-chat/dist/index.js` and `dist/index.d.ts` exist.
+- [ ] **Step 5: Keep `"use client"` in the build.** Vite/Rollup strips module directives, so add it back to the `index` chunk only: `rollupOptions.output.banner: (chunk) => chunk.name === "index" ? '"use client";' : ""`. Add `packages/rag-chat/scripts/check-dist.mjs` (run as `"postbuild"`) that fails unless `dist/index.js` starts with `"use client";` and `dist/mock.js` does not contain `"use client"` or `from "react"`.
 
-- [ ] **Step 6: Commit.** `git add -A && git commit -m "chore: scaffold workspace; feat: SSE parser"`
+- [ ] **Step 6: Run tests and the build.** Run: `pnpm test && pnpm lint && pnpm typecheck && pnpm build`. Expected: all pass, `packages/rag-chat/dist/index.js` and `dist/index.d.ts` exist, and `check-dist` reports OK.
+
+- [ ] **Step 7: Commit.** `git add -A && git commit -m "chore: scaffold workspace; feat: SSE parser"`
 
 ---
 
@@ -236,9 +242,9 @@ it("buildHistory keeps done/stopped answers, drops errors and no_answers, caps a
 ### Task 4: `useRagChat` hook
 
 **Files:**
-- Create: `src/chat/useRagChat.ts`
+- Create: `src/chat/useRagChat.ts`, `src/chat/createId.ts`
 - Modify: `src/index.ts` (export `useRagChat`, `UseRagChatOptions`, `UseRagChatResult`)
-- Test: `test/useRagChat.test.tsx`
+- Test: `test/useRagChat.test.tsx`, `test/useRagChat.ssr.test.tsx`
 
 **Interfaces:**
 - Consumes: `chatReducer`, `buildHistory`, `createFetchTransport`, `Transport`.
@@ -275,11 +281,15 @@ it("retry re-asks the last question without duplicating it", ...); // after erro
 it("aborts on unmount without state-update warnings", ...);       // spy console.error, unmount mid-stream, push a token → no calls, signal aborted
 it("openSource / closeSource", ...);              // openSource(a1, 1) → activeSource.source equals sources[1]; out of range → stays null
 it("uses fetch transport when given an endpoint", ...); // pass options.fetch fake → fetch called with endpoint
+it("gives every message a unique id", ...);       // two asks → four distinct ids
+
+// test/useRagChat.ssr.test.tsx — first line: // @vitest-environment node
+it("renders on the server without touching browser globals", ...); // renderToString(<Probe />) where Probe calls useRagChat({ endpoint: "/x" }) → no throw, fetch never called
 ```
 
 - [ ] **Step 2: Run to verify they fail.** Expected: FAIL, `useRagChat` missing.
 
-- [ ] **Step 3: Implement `useRagChat`.** Use `useReducer(chatReducer)`, keep one `AbortController` in a ref, read the latest options through a ref so callers can pass inline objects, use `crypto.randomUUID()` for ids, abort in the effect cleanup on unmount, and dispatch nothing after the controller is aborted. Catch errors whose `name === "AbortError"` silently. Other errors dispatch `{ type: "event", event: { type: "error", message: "Something went wrong", retryable: true } }`.
+- [ ] **Step 3: Implement `useRagChat`.** Use `useReducer(chatReducer)`, keep one `AbortController` in a ref, read the latest options through a ref so callers can pass inline objects, use `createId(prefix: "u" | "a"): string` from `src/chat/createId.ts` for ids (module counter, e.g. `"rc-a-7"`; ids only need to be unique within the page, and `crypto.randomUUID()` is unavailable on plain-`http` non-localhost origins), abort in the effect cleanup on unmount, and dispatch nothing after the controller is aborted. Catch errors whose `name === "AbortError"` silently. Other errors dispatch `{ type: "event", event: { type: "error", message: "Something went wrong", retryable: true } }`.
 
 - [ ] **Step 4: Run tests.** Expected: PASS. Also `pnpm lint` passes (react-hooks rules).
 
