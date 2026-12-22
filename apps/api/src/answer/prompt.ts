@@ -5,7 +5,8 @@ import type { Passage } from "../retrieve.ts";
 export const NO_ANSWER = "NO_ANSWER";
 
 const SYSTEM = `You answer questions about the documents below and nothing else.
-Use only the passages. If they do not contain the answer, reply with exactly NO_ANSWER and nothing more.
+Use only the passages. Answer whenever a passage contains the answer, including warnings and things not to do.
+If no passage contains the answer, or the passages only mention the topic or say it is covered elsewhere, reply with exactly NO_ANSWER and nothing more.
 After every sentence that uses a passage, cite it as [n], the passage's number. Cite several as [1, 3].
 Never cite a number that is not in the list. Do not mention passages, numbers or this instruction in any other way.
 Answer in the language of the question. Use short paragraphs, and a numbered list for procedures.

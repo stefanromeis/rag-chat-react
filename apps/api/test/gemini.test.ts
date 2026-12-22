@@ -48,6 +48,36 @@ describe("createGeminiLlm", () => {
     await expect(drain(llm.stream(request, new AbortController().signal))).rejects.toBeInstanceOf(LlmBusyError);
   });
 
+  it("retries once on 503 before any text, then streams", async () => {
+    let calls = 0;
+    const llm = createGeminiLlm({
+      apiKey: "k",
+      model: "m",
+      retryDelayMs: 0,
+      generateContentStream: async () => {
+        calls++;
+        if (calls === 1) throw Object.assign(new Error("UNAVAILABLE"), { status: 503 });
+        return (async function* () {
+          yield { text: "OK" };
+        })();
+      },
+    });
+    expect(await drain(llm.stream(request, new AbortController().signal))).toEqual(["OK"]);
+    expect(calls).toBe(2);
+  });
+
+  it("maps a 503 that persists to LlmBusyError", async () => {
+    const llm = createGeminiLlm({
+      apiKey: "k",
+      model: "m",
+      retryDelayMs: 0,
+      generateContentStream: async () => {
+        throw Object.assign(new Error("UNAVAILABLE"), { status: 503 });
+      },
+    });
+    await expect(drain(llm.stream(request, new AbortController().signal))).rejects.toBeInstanceOf(LlmBusyError);
+  });
+
   it("maps other failures to LlmFailedError", async () => {
     const llm = createGeminiLlm({
       apiKey: "k",
