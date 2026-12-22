@@ -15,6 +15,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@stefanromeis/rag-chat": "workspace:*",
     "@supabase/supabase-js": "^2.120.1"
   }
 }

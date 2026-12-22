@@ -29,6 +29,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@stefanromeis/rag-chat':
+        specifier: workspace:*
+        version: link:../../packages/rag-chat
       '@supabase/supabase-js':
         specifier: ^2.120.1
         version: 2.120.1
