@@ -1,0 +1,13 @@
+# Never upload local secrets or scratch to Vercel; the site only needs the package and the demo.
+.env
+.env.*
+**/.env
+**/.env.*
+apps/api
+supabase
+.superpowers
+.claude
+node_modules
+**/node_modules
+**/test-results
+**/playwright-report
