@@ -154,6 +154,7 @@ section 7 of the design spec; in short:
 | `error` | `{ message, retryable, code? }` | terminal: backend error, `message` is shown to the user |
 
 - **Citations** are plain text markers in the tokens: `[1]` refers to `sources[0]`.
+- **A second `sources`.** `sources` may be sent once more before `done`, with the same passages in the same order and `highlights` filled in; clients replace the earlier list. The reducer already treats every `sources` event as a replacement, so this needs no client change; the live backend uses it to add highlights once it knows which sentences the answer cited.
 - **Highlights** are `[start, end)` ranges in **UTF-16 code units** into `passage` (what `String.prototype.slice`
   uses), so emoji and accents need no conversion. `decodeEvent` validates, sorts and merges them; invalid ranges
   are dropped, not fatal. A legacy single `highlight` is accepted.

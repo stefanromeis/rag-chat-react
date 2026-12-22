@@ -80,6 +80,7 @@ Field rules (added 2026-12-21 after the visual design, see `2026-12-21-chat-ui-v
 - `highlights` offsets are UTF-16 code-unit offsets (JavaScript string indices) into `passage`, end exclusive. Python backends must convert from code points. A single `highlight: [start, end]` is still accepted.
 - `score` is 0–1, higher is a closer match. The no-answer state labels low scores as "low match".
 - Which range a given citation refers to is not part of v1; all ranges of an opened source are highlighted.
+- `sources` may be sent once more before `done`, with the same passages in the same order and `highlights` filled in; clients replace the earlier list. (Added 2026-12-22 for the live backend, which knows the cited sentences only after the answer.)
 
 The hook also accepts a custom `transport` function, so a backend with a different format can be adapted without forking.
 
