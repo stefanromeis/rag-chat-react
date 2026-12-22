@@ -412,3 +412,10 @@ enabled = true
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# The live demo API: Hono app in apps/api, served as one public function (own quotas, no JWT).
+[functions.ask]
+enabled = true
+verify_jwt = false
+entrypoint = "../apps/api/src/edge.ts"
+import_map = "../apps/api/deno.json"
