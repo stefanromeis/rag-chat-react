@@ -55,6 +55,9 @@ export default function Playground() {
             <option value="dark">dark</option>
           </select>
         </label>
+        <Link className="pg-link" to="/live">
+          Live demo
+        </Link>
         <Link className="pg-link" to="/headless">
           Headless example
         </Link>
