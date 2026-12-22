@@ -17,6 +17,7 @@
   "dependencies": {
     "@google/genai": "^3.12.0",
     "@stefanromeis/rag-chat": "workspace:*",
-    "@supabase/supabase-js": "^2.120.1"
+    "@supabase/supabase-js": "^2.120.1",
+    "hono": "^5.0.4"
   }
 }
