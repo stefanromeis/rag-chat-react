@@ -23,6 +23,8 @@ export type Deps = {
   allowedOrigins: string[];
   minScore?: number;
   replayDelayMs?: number;
+  /** Prefix for cache keys; change it (e.g. a hash of prompt, model and cutoff) to retire old cached answers. */
+  cacheVersion?: string;
 };
 
 const VISITOR_LIMIT = { limit: 10, windowSeconds: 60 * 60 };
@@ -74,7 +76,8 @@ function toFrame(event: RagEvent): { event: string; data: string } {
 const errorEvent = (message: string, retryable: boolean, code: string): RagEvent => ({ type: "error", kind: "server", message, retryable, code });
 
 async function visitorKey(c: Context, salt: string): Promise<string> {
-  const ip = c.req.header("x-forwarded-for")?.split(",")[0]?.trim() || c.req.header("x-real-ip") || "unknown";
+  // Supabase's gateway (Cloudflare) sets cf-connecting-ip and sb-forwarded-for itself; a client can't choose them.
+  const ip = c.req.header("cf-connecting-ip") || c.req.header("sb-forwarded-for") || c.req.header("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + salt));
   return "ip:" + [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -90,18 +93,25 @@ export function createApp(deps: Deps): Hono {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
   app.use("/ask", async (c, next) => {
-    const origin = allowOrigin(c.req.header("origin"), deps.allowedOrigins);
+    const sent = c.req.header("origin");
+    const origin = allowOrigin(sent, deps.allowedOrigins);
     if (c.req.method === "OPTIONS") {
       const headers: Record<string, string> = { "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type", "Access-Control-Max-Age": "86400", Vary: "Origin" };
       if (origin) headers["Access-Control-Allow-Origin"] = origin;
       return new Response(null, { status: 204, headers });
     }
+    // Browsers on other sites still send "simple" requests; refuse them before any quota or model work.
+    if (sent && !origin) return c.json({ error: "Origin not allowed." }, 403);
     await next();
     c.header("Vary", "Origin");
     if (origin) c.header("Access-Control-Allow-Origin", origin);
   });
 
   app.post("/ask", async (c) => {
+    // Requiring JSON forces browsers to preflight, so the Origin check above always applies.
+    if (!(c.req.header("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+      return c.json({ error: "Send the body as application/json." }, 415);
+    }
     const body = parseBody(await c.req.json().catch(() => null));
     if (!body) return c.json({ error: "Send { question: 1–500 characters, history: [{ role, content }] }." }, 400);
 
@@ -116,7 +126,7 @@ export function createApp(deps: Deps): Hono {
         if (!controller.signal.aborted) await stream.writeSSE(toFrame(event));
       };
       const firstQuestion = body.history.length === 0;
-      const key = cacheKey(body.question);
+      const key = (deps.cacheVersion ? deps.cacheVersion + ":" : "") + cacheKey(body.question);
 
       try {
         if (firstQuestion) {
@@ -168,7 +178,9 @@ export function createApp(deps: Deps): Hono {
           await emit({ type: "done" });
         }
 
-        if (firstQuestion && !controller.signal.aborted) await deps.cache.put(key, events);
+        // A model's NO_ANSWER can change with the prompt or the model, so only finished answers and low matches are kept.
+        const modelSaidNo = grounded && events.some((e) => e.type === "no_answer");
+        if (firstQuestion && !controller.signal.aborted && !modelSaidNo) await deps.cache.put(key, events);
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error("ask failed", error);

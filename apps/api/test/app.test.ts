@@ -229,3 +229,60 @@ describe("cacheKey", () => {
     expect(cacheKey("What is FX-CL2.")).toBe("what is fx-cl2");
   });
 });
+
+describe("POST /ask hardening (final review)", () => {
+  it("counts visitors by the gateway's cf-connecting-ip, not a client-sent x-forwarded-for", async () => {
+    const quota = countingQuota();
+    const { app } = setup({ quota });
+    await readEvents(await ask(app, question("Q one"), { headers: { "cf-connecting-ip": "198.51.100.1", "x-forwarded-for": "1.1.1.1" } }));
+    await readEvents(await ask(app, question("Q two"), { headers: { "cf-connecting-ip": "198.51.100.1", "x-forwarded-for": "2.2.2.2" } }));
+    await readEvents(await ask(app, question("Q three"), { headers: { "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": "2.2.2.2" } }));
+    const visitors = quota.calls.filter((k) => k.startsWith("ip:"));
+    expect(visitors[0]).toBe(visitors[1]);
+    expect(visitors[2]).not.toBe(visitors[0]);
+  });
+
+  it("refuses a foreign Origin with 403 before taking quota or calling the model", async () => {
+    const quota = countingQuota();
+    const llm = fakeLlm(["x"]);
+    const { app } = setup({ quota, llm });
+    const response = await ask(app, question("How do I clean the anilox roller?"), { headers: { origin: "https://evil.example" } });
+    expect(response.status).toBe(403);
+    expect(quota.calls).toEqual([]);
+    expect(llm.calls).toHaveLength(0);
+  });
+
+  it("still answers the allowed origin and callers without an Origin", async () => {
+    const { app } = setup();
+    const allowed = await ask(app, question("Q a"), { headers: { origin: "https://demo.example" } });
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers.get("access-control-allow-origin")).toBe("https://demo.example");
+    expect((await ask(app, question("Q b"))).status).toBe(200);
+  });
+
+  it("refuses a body that is not sent as application/json with 415", async () => {
+    const quota = countingQuota();
+    const { app } = setup({ quota });
+    const response = await ask(app, question("How do I clean the anilox roller?"), { headers: { "content-type": "text/plain" } });
+    expect(response.status).toBe(415);
+    expect(quota.calls).toEqual([]);
+  });
+
+  it("does not cache a no_answer written by the model", async () => {
+    const cache = memoryCache();
+    const { app } = setup({ cache, llm: fakeLlm(["NO_ANSWER"]) });
+    const events = await readEvents(await ask(app, question("How do I calibrate the register sensor?")));
+    expect(types(events)).toEqual(["sources", "no_answer", "done"]);
+    expect(cache.puts).toBe(0);
+  });
+
+  it("keeps cached answers apart per cacheVersion", async () => {
+    const cache = memoryCache();
+    const { app } = setup({ cache, cacheVersion: "v1" });
+    await readEvents(await ask(app, question("How do I clean the anilox roller?")));
+    const llm = fakeLlm(["New [1]."]);
+    const { app: next } = setup({ cache, llm, cacheVersion: "v2" });
+    await readEvents(await ask(next, question("How do I clean the anilox roller?")));
+    expect(llm.calls).toHaveLength(1);
+  });
+});
