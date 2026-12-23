@@ -11,6 +11,8 @@ import { createMockFetch, scenarioNames, type ScenarioName } from "@stefanromeis
 
 import "../headless.css";
 
+export const meta = () => [{ title: "RAG Chat — Headless example" }];
+
 /** Headless example: bare markup over useRagChat, for teams that build their own UI. Every state can be reached on purpose. */
 export default function Headless() {
   const [scenario, setScenario] = useState<ScenarioName>("answer");

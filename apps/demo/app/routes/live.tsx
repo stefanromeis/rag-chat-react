@@ -23,6 +23,8 @@ const suggestions = [
   "Can I use a steel brush on the anilox?",
 ];
 
+export const meta = () => [{ title: "RAG Chat — Live demo" }];
+
 /** The ready-made <RagChat> on the real backend: retrieval over the FX-8 manuals, answers by Gemini. */
 export default function Live() {
   const [theme, setTheme] = useState<Theme>("system");

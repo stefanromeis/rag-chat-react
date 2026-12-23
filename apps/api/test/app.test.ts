@@ -98,7 +98,7 @@ describe("POST /ask", () => {
     const { app } = setup({ llm, scores: [0.7, 0.6] });
     const events = await readEvents(await ask(app, question("What's the capital of France?")));
     expect(types(events)).toEqual(["sources", "no_answer", "done"]);
-    expect(events[1]).toEqual({ type: "no_answer", reason: "low_match" });
+    expect(events[1]).toEqual({ type: "no_answer", reason: "None of the passages found are close enough to this question." });
     expect(llm.calls).toHaveLength(0);
   });
 

@@ -31,6 +31,7 @@ const MAX_QUESTION = 500;
 const MAX_HISTORY_ITEMS = 20;
 
 const MESSAGES = {
+  lowMatch: "None of the passages found are close enough to this question.",
   rateLimited: "The live demo has reached its limit for now. Try one of the suggested questions, or come back later.",
   busy: "The live demo is busy right now. Please try again in a minute.",
   server: "Something went wrong while answering. Please try again.",
@@ -142,7 +143,7 @@ export function createApp(deps: Deps): Hono {
 
         if (!grounded) {
           await emit({ type: "sources", sources: toSources(passages.slice(0, 3)) });
-          await emit({ type: "no_answer", reason: "low_match" });
+          await emit({ type: "no_answer", reason: MESSAGES.lowMatch });
           await emit({ type: "done" });
         } else {
           const sources = toSources(passages);

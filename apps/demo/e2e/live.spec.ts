@@ -39,6 +39,7 @@ test("asks a suggestion and shows a cited answer", async ({ page }) => {
 test("shows the data notice", async ({ page }) => {
   await page.goto("/live");
   await expect(page.getByText(NOTICE)).toBeVisible();
+  await expect(page).toHaveTitle("RAG Chat — Live demo");
 });
 
 test("rate limit shows the friendly message", async ({ page }) => {
