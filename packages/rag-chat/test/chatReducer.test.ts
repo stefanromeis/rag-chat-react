@@ -32,6 +32,17 @@ describe("chatReducer", () => {
     expect(s.status).toBe("streaming");
   });
 
+  it("a second sources event replaces sources and keeps the text", () => {
+    const highlighted: Source[] = [{ ...sources[0]!, highlights: [[0, 4]] }, sources[1]!];
+    const state = events(ask(), [
+      { type: "sources", sources },
+      { type: "token", text: "Hi" },
+      { type: "sources", sources: highlighted },
+    ]);
+    expect(last(state).content).toBe("Hi");
+    expect(last(state).sources[0]!.highlights).toEqual([[0, 4]]);
+  });
+
   it("done → status done, chat idle", () => {
     const s = events(ask(), [{ type: "token", text: "A" }, { type: "done" }]);
     expect(last(s).status).toBe("done");

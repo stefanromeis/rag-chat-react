@@ -1,0 +1,19 @@
+{
+  "answerable": {
+    "How do I clean the anilox roller?": 0.939808940308521,
+    "What protective gear do I need when cleaning?": 0.896904113058369,
+    "How do I change the doctor blade?": 0.921554419345802,
+    "Can I use a steel brush on the anilox?": 0.870704160676905,
+    "What viscosity should water-based ink have?": 0.926419028470632,
+    "What's the part number for a new doctor blade?": 0.889710684470426,
+    "What happens when I press an emergency stop?": 0.909620555774973
+  },
+  "offTopic": {
+    "What's the capital of France?": 0.726730942548527,
+    "Write me a poem": 0.8403185986713,
+    "How do I bake bread?": 0.781707849298994,
+    "What does a new anilox roller cost?": 0.898827129532538,
+    "What does the warranty cover?": 0.803467558987723,
+    "How do I calibrate the register sensor?": 0.912007959363005
+  }
+}

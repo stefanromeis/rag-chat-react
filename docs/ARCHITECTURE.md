@@ -27,6 +27,7 @@ the design tokens in [`…/2026-12-21-chat-ui-visual-notes.md`](superpowers/spec
 14. [Testing strategy](#14-testing-strategy)
 15. [The demo app](#15-the-demo-app)
 16. [Known limits](#16-known-limits)
+17. [Live backend](#17-live-backend)
 
 ---
 
@@ -69,7 +70,14 @@ packages/rag-chat/            the npm package @stefanromeis/rag-chat
 apps/demo/                    React Router 8 SPA, private
   app/routes/playground.tsx     <RagChat> over the mock backend
   app/routes/headless.tsx       the bare hook, no components (the "build your own UI" example)
+  app/routes/live.tsx           <RagChat> on the live backend (section 17)
   e2e/                          Playwright specs, axe checks, screenshot spec
+
+apps/api/                     the live backend, private (section 17)
+  src/                          plain TypeScript, runs on Node (tests) and Deno (Edge Function)
+  scripts/                      ingest.ts (load corpus/fx8), calibrate.ts (pick the score cutoff)
+supabase/                     migrations (pgvector, cache, quota), pgTAP test, function config
+corpus/fx8/                   the fictional FX-8 manuals the live demo answers from
 ```
 
 ## 2. Layers
@@ -154,6 +162,7 @@ section 7 of the design spec; in short:
 | `error` | `{ message, retryable, code? }` | terminal: backend error, `message` is shown to the user |
 
 - **Citations** are plain text markers in the tokens: `[1]` refers to `sources[0]`.
+- **A second `sources`.** `sources` may be sent once more before `done`, with the same passages in the same order and `highlights` filled in; clients replace the earlier list. The reducer already treats every `sources` event as a replacement, so this needs no client change; the live backend uses it to add highlights once it knows which sentences the answer cited.
 - **Highlights** are `[start, end)` ranges in **UTF-16 code units** into `passage` (what `String.prototype.slice`
   uses), so emoji and accents need no conversion. `decodeEvent` validates, sorts and merges them; invalid ranges
   are dropped, not fatal. A legacy single `highlight` is accepted.
@@ -390,6 +399,8 @@ second job with the unit tests on React 18.
 - **`/playground`** renders `<RagChat>` over the mock backend on a CMYK halftone backdrop, with a scenario picker,
   a theme switch and `?transparency=reduce` (browsers can't be told to reduce transparency from a test, which is
   why the prop exists).
+- **`/live`** renders the same `<RagChat>` against the real backend of section 17, with the FX-8 manuals as
+  documents and a notice that questions go to Gemini's free tier.
 - **`/headless`** is the bare-hook example: plain markup over `useRagChat`, no components or package CSS.
 - **Development** aliases the package to its `src`, so edits hot-reload; the production build uses the built
   `dist` through the exports map, exactly as a consumer would.
@@ -420,3 +431,50 @@ Known small issues, deferred from the week-2 review:
 - Long unbroken document titles overflow the empty-state chips.
 - `check-dist` doesn't scan the shared `core-*.js` chunk for React imports.
 - Citations rendered outside a provider are focusable buttons that do nothing.
+
+## 17. Live backend
+
+The package stays vendor-free; the live demo needs a server that speaks the wire contract of section 4. It runs at
+zero cost: a Supabase Edge Function, Supabase's built-in embedding model, pgvector, and the Gemini free tier.
+
+```mermaid
+flowchart LR
+  B[Browser /live] -- POST question + history --> F[Edge Function ask<br/>Hono]
+  F -- first question? --> C[(answer_cache)]
+  C -- hit: replay --> B
+  F -- take 10/h per visitor, 200/day --> Q[(quota)]
+  F -- gte-small embedding --> V[(passages<br/>pgvector)]
+  V -- top 5 --> G{best score ≥ MIN_SCORE?}
+  G -- no --> N[sources + no_answer]
+  G -- yes --> L[Llm: Gemini] --> S[citation stream] --> B
+```
+
+- **Code.** `apps/api` is plain TypeScript with web-standard APIs only, so the same files run under Vitest on
+  Node and in the Deno Edge Function. `src/edge.ts` is the only Deno-specific file; it reads the environment and
+  wires the real dependencies into `createApp(deps)`. Every dependency (embedder, store, model, cache, quota) is
+  an interface, so `test/app.test.ts` drives the real route with fakes and reads the stream back through the
+  package's own `createFetchTransport`.
+- **Ingestion.** `pnpm --filter api ingest` chunks `corpus/fx8/*.md` by page and heading (at most 1 200
+  characters), embeds each chunk with the same `gte-small` model (`@huggingface/transformers` on Node), and
+  replaces all rows of `passages`. It also empties the answer cache, since old answers may cite old passages.
+- **Cutoff.** A question whose best passage scores below `MIN_SCORE` (0.86) gets `sources` and `no_answer`
+  without a model call. `pnpm --filter api calibrate` measures the demo questions of `corpus/fx8/README.md`; the
+  answerable and off-topic scores overlap (a near miss like "calibrate the register sensor" scores 0.91), so the
+  cutoff sits just under the lowest answerable question and the model decides the rest.
+- **Model seam.** `Llm.stream(request, signal)` yields text. `src/llm/gemini.ts` is the only file that knows
+  Gemini; the model id comes from `LLM_MODEL`. 429 and lasting 503 become `LlmBusyError` ("busy", retryable); one
+  503 before any text is retried quietly. Swapping providers means one new adapter file.
+- **Grounding.** The prompt numbers the passages and asks for `[n]` citations, or exactly `NO_ANSWER` when the
+  passages don't contain the answer. `citationStream` turns the token stream into safe text: it holds back output
+  while it could still be the sentinel or an unfinished `[2,`, and drops numbers with no passage.
+- **Highlights.** After the answer, each cited sentence is compared with the sentences of its passages (word
+  overlap); matches become highlight ranges, and `sources` is sent once more before `done`.
+- **Cost guards.** First questions that finish are cached by their normalised text and replayed with a short delay
+  per token, using no quota; follow-ups (with history) are never served from the cache. Visitors are counted by a
+  salted SHA-256 of their IP. Over a limit the visitor sees a friendly, non-retryable `rate_limited` error rather
+  than invented answers.
+- **Security.** Tables have row-level security with no policies: only the function's service role reads them.
+  The function needs no JWT (it is public) but allows browser calls only from `ALLOWED_ORIGINS` and localhost.
+  Secrets live in Supabase secrets and a git-ignored `apps/api/.env`.
+- **Hosting.** The demo SPA is static on Vercel (`vercel.json`); `VITE_API_URL` points `/live` at the function.
+  Setup and deploy commands are in `apps/api/README.md`.

@@ -19,6 +19,8 @@ const suggestions = [
   "What does the warranty cover?",
 ];
 
+export const meta = () => [{ title: "RAG Chat — Playground" }];
+
 /** The ready-made <RagChat> over mock answers. Pick a scenario to reach every state on purpose. */
 export default function Playground() {
   const [scenario, setScenario] = useState<ScenarioName>("answer");
@@ -55,6 +57,9 @@ export default function Playground() {
             <option value="dark">dark</option>
           </select>
         </label>
+        <Link className="pg-link" to="/live">
+          Live demo
+        </Link>
         <Link className="pg-link" to="/headless">
           Headless example
         </Link>

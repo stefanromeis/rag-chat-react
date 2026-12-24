@@ -10,3 +10,9 @@ build/
 .react-router/
 test-results/
 playwright-report/
+
+# Live backend
+apps/api/.env
+supabase/.temp
+supabase/.branches
+.vercel
