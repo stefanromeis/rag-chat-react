@@ -55,7 +55,8 @@
     "postbuild": "node scripts/check-dist.mjs && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check-pack": "node scripts/check-pack.mjs"
+    "check-pack": "node scripts/check-pack.mjs",
+    "smoke": "node scripts/smoke-consumer.mjs"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",
