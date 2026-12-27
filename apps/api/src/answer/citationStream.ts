@@ -34,7 +34,8 @@ export async function* citationStream(chunks: AsyncIterable<string>, sourceCount
   for await (const chunk of chunks) {
     buffer += chunk;
     if (deciding) {
-      const start = buffer.trimStart();
+      // Models sometimes wrap the sentinel in markdown: **NO_ANSWER**, `NO_ANSWER`.
+      const start = buffer.trimStart().replace(/^[*_`]+/, "");
       if (start.startsWith(NO_ANSWER)) {
         yield { type: "no_answer" };
         return;
@@ -51,6 +52,7 @@ export async function* citationStream(chunks: AsyncIterable<string>, sourceCount
 
   if (deciding && buffer.trim() === "") return;
   // A reply that ended as a mere prefix of the sentinel ("NO") is text, not a no-answer.
-  const text = fixCitations(buffer, sourceCount).trimEnd();
+  // An unclosed citation at the very end ("… gloves [1, 2") can't be completed any more: drop it.
+  const text = fixCitations(buffer.replace(/\s*\[[\d,\s]*$/, ""), sourceCount).trimEnd();
   if (text) yield { type: "token", text };
 }
