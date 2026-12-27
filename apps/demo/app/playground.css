@@ -138,3 +138,11 @@
     border-radius: 16px 16px 0 0;
   }
 }
+
+/* The source panel is fixed to the viewport's right edge (440px + 16px inset). While it is open on a
+   wide screen, the whole page leaves that strip free, so toolbar, notice and chat all sit beside it. */
+@media (min-width: 960px) {
+  .pg:has(.rc-root[data-source-open]) {
+    padding-right: 456px;
+  }
+}

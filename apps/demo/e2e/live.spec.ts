@@ -63,3 +63,24 @@ for (const theme of ["light", "dark"] as const) {
     await expectNoAxeViolations(page);
   });
 }
+
+for (const width of [1000, 1440]) {
+  test(`at ${width}px the open source panel covers neither the toolbar nor the notice`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await serve(page, answer);
+    await page.goto("/live");
+    await suggestion(page, "How do I clean the anilox roller?").click();
+    await expect(lastAnswer(page)).toHaveAttribute("data-status", "done");
+    await page.getByRole("button", { name: "Source 1", exact: true }).first().click();
+    await expect(panel(page)).toBeVisible();
+    await expect
+      .poll(async () => {
+        const side = (await panel(page).boundingBox())!;
+        const bar = (await page.locator(".pg-toolbar").boundingBox())!;
+        const notice = (await page.locator(".pg-notice").boundingBox())!;
+        const sheet = (await page.locator(".rc-sheet").boundingBox())!;
+        return [bar, notice, sheet].every((box) => box.x + box.width <= side.x);
+      })
+      .toBe(true);
+  });
+}
