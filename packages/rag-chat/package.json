@@ -1,6 +1,6 @@
 {
   "name": "@stefanromeis/rag-chat",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": false,
   "description": "Streaming RAG chat for React: inline citations, source panel, honest no-answer state.",
   "license": "MIT",

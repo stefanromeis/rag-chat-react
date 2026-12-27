@@ -11,9 +11,13 @@
     "test": "pnpm -r test",
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
-    "e2e": "pnpm --filter demo e2e"
+    "e2e": "pnpm --filter demo e2e",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && pnpm --filter @stefanromeis/rag-chat check-pack && changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
