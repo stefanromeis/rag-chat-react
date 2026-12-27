@@ -17,9 +17,15 @@ const problems = [];
 
 const required = ["package.json", "README.md", "LICENSE", "dist/index.js", "dist/core.js", "dist/mock.js", "dist/rag-chat.css", "dist/index.d.ts", "dist/core.d.ts", "dist/mock/index.d.ts"];
 for (const file of required) if (!paths.includes(file)) problems.push(`missing ${file}`);
+// Allowlist, not a denylist: anything new in the tarball must be added here on purpose.
+const ALLOWED = [
+  /^(package\.json|README\.md|LICENSE|CHANGELOG\.md)$/,
+  /^dist\/[\w-]+\.(js|js\.map|d\.ts|css)$/,
+  /^dist\/(chat|components|mock|stream|text|transport)\/\w+\.d\.ts$/,
+];
 for (const path of paths) {
-  if (/^(src|test|scripts)\//.test(path)) problems.push(`must not ship ${path}`);
-  if (path.includes(".env")) problems.push(`must not ship ${path}`);
+  const looksLikeTest = /(^|\/)(test|tests|__tests__)\/|\.test\.|\.spec\.|setup|\.env/.test(path);
+  if (looksLikeTest || !ALLOWED.some((pattern) => pattern.test(path))) problems.push(`must not ship ${path}`);
 }
 if (pack.size >= 120_000) problems.push(`packed size ${pack.size} bytes is over 120000`);
 
