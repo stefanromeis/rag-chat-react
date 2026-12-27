@@ -42,6 +42,12 @@ test("shows the data notice", async ({ page }) => {
   await expect(page).toHaveTitle("RAG Chat — Live demo");
 });
 
+test("root lands on the live demo", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/live$/);
+  await expect(page.locator(".pg-notice")).toBeVisible();
+});
+
 test("rate limit shows the friendly message", async ({ page }) => {
   const message = "The live demo has reached its limit for now. Try one of the suggested questions, or come back later.";
   await serve(page, `event: error\ndata: ${JSON.stringify({ message, retryable: false, code: "rate_limited" })}\n\n`);

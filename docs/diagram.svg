@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" width="820" height="300" role="img" aria-labelledby="t d">
+  <title id="t">How RAG Chat UI fits together</title>
+  <desc id="d">Your React app renders RagChat or calls useRagChat. The package posts the question to any backend and reads its server-sent events: sources, token, no_answer, done, error. The live demo's backend is Hono on Supabase Edge with pgvector and Gemini.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+    .h { font-size: 15px; font-weight: 600; }
+    .b { font-size: 13px; fill: #334155; }
+    .c { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #0f172a; }
+    .m { font-size: 12px; fill: #64748b; }
+    .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+    .pkg { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+    .arrow { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#475569" />
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="819" height="299" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+
+  <rect class="box" x="24" y="40" width="200" height="140" rx="10" />
+  <text class="h" x="40" y="68">Your React app</text>
+  <text class="c" x="40" y="100">&lt;RagChat endpoint /&gt;</text>
+  <text class="m" x="40" y="122">or</text>
+  <text class="c" x="40" y="144">useRagChat()</text>
+
+  <rect class="pkg" x="292" y="40" width="236" height="140" rx="10" />
+  <text class="h" x="308" y="68">@stefanromeis/rag-chat</text>
+  <text class="b" x="308" y="98">transport → SSE parser</text>
+  <text class="b" x="308" y="120">→ reducer → components</text>
+  <text class="m" x="308" y="150">citations · source panel</text>
+  <text class="m" x="308" y="168">no-answer state · a11y</text>
+
+  <rect class="box" x="596" y="40" width="200" height="140" rx="10" />
+  <text class="h" x="612" y="68">Any backend</text>
+  <text class="c" x="612" y="96">POST {question,</text>
+  <text class="c" x="655" y="112">history}</text>
+  <text class="b" x="612" y="140">SSE: sources, token,</text>
+  <text class="b" x="612" y="160">no_answer, done, error</text>
+
+  <path class="arrow" d="M224 110 H288" />
+  <path class="arrow" d="M528 96 H592" />
+  <path class="arrow" d="M592 136 H532" />
+  <text class="m" x="538" y="88">request</text>
+  <text class="m" x="538" y="154">events</text>
+
+  <rect x="596" y="208" width="200" height="72" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3" />
+  <text class="m" x="612" y="230">Live demo backend:</text>
+  <text class="m" x="612" y="248">Hono on Supabase Edge,</text>
+  <text class="m" x="612" y="266">pgvector, Gemini</text>
+  <path d="M696 180 V206" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />
+  <text class="m" x="24" y="238">The wire contract is plain SSE, so the UI works</text>
+  <text class="m" x="24" y="256">with any retrieval stack and any model.</text>
+</svg>

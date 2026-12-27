@@ -1,0 +1,36 @@
+# Opens a "Version Packages" pull request when changesets land on main, and publishes to npm
+# when that pull request is merged.
+# Publishing needs the npm trusted publisher for stefanromeis/rag-chat-react, workflow release.yml
+# (set up on npmjs.com, package settings → Trusted publisher). No npm token is stored anywhere:
+# npm trusts this workflow through GitHub's OIDC token and records provenance.
+name: Release
+on:
+  push:
+    branches: [main]
+concurrency: release
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - uses: changesets/action@v2
+        with:
+          version: pnpm version-packages
+          publish: pnpm release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"

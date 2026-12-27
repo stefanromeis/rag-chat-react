@@ -56,4 +56,19 @@ describe("citationStream", () => {
     }
     expect(firstTokens.join("").length).toBeGreaterThan(0);
   });
+
+  it("drops an unclosed citation at the end of the stream", async () => {
+    expect((await run(["Wear gloves [1, 2"])).text).toBe("Wear gloves");
+  });
+
+  it("treats a sentinel wrapped in markdown as no answer", async () => {
+    for (const reply of ["**NO_ANSWER**", "`NO_ANSWER`", "NO_ANSWER.", " NO_ANSWER\n"]) {
+      expect((await run([reply])).items).toEqual([{ type: "no_answer" }]);
+    }
+  });
+
+  it("keeps a real answer that mentions the sentinel's words later", async () => {
+    const { items } = await run(["Use a brass brush [1]. NO_ANSWER is not a word here."]);
+    expect(items.some((i) => i.type === "no_answer")).toBe(false);
+  });
 });

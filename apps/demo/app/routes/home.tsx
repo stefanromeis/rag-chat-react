@@ -1,5 +1,5 @@
 import { Navigate } from "react-router";
 
 export default function Home() {
-  return <Navigate to="/playground" replace />;
+  return <Navigate to="/live" replace />;
 }

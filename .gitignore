@@ -16,3 +16,5 @@ apps/api/.env
 supabase/.temp
 supabase/.branches
 .vercel
+packages/rag-chat/README.md
+packages/rag-chat/LICENSE
